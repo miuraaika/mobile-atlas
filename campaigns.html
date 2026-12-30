@@ -261,13 +261,13 @@
     <div id="rows"></div>
     <footer><button id="more">次の30件を表示</button></footer>
   </main>
-  <script src="sources.js?v=6adf54c85c6166c1"></script>
-  <script src="updates.js?v=6adf54c85c6166c1"></script>
-  <script src="plans.js?v=6adf54c85c6166c1"></script>
-  <script src="devices.js?v=6adf54c85c6166c1"></script>
-  <script src="mineo.js?v=6adf54c85c6166c1"></script>
-  <script src="extra.js?v=6adf54c85c6166c1"></script>
-  <script src="desk.js?v=6adf54c85c6166c1"></script>
+  <script src="sources.js?v=74d89a99b3e44ffc"></script>
+  <script src="updates.js?v=74d89a99b3e44ffc"></script>
+  <script src="plans.js?v=74d89a99b3e44ffc"></script>
+  <script src="devices.js?v=74d89a99b3e44ffc"></script>
+  <script src="mineo.js?v=74d89a99b3e44ffc"></script>
+  <script src="extra.js?v=74d89a99b3e44ffc"></script>
+  <script src="desk.js?v=74d89a99b3e44ffc"></script>
   <script>
     const by = (id) => document.getElementById(id),
       query = new URLSearchParams(location.search);
@@ -353,6 +353,10 @@
             : memo + "　日付は申込可能期間を示しません。"),
         origin,
       );
+      if (range && c === "J:COM MOBILE") {
+        const item = offers16.find(v => v[0] === n && v[3] === u);
+        if (item) records.at(-1).text += " " + item[4];
+      }
       records.at(-1).year = d.slice(0, 4);
       records.at(-1).documentDate = d;
       if (label === "保存日（UTC）")
@@ -755,6 +759,7 @@
           .filter((r) => r[0] === c && r[3].startsWith("doc10_"))
           .flatMap((r) => r[9] || []),
       );
+      if (c === "だれでもモバイル") for (const n of contracts16) scopes.add(n);
       if (c === ocn13.brand) for (const n of ocn13.plans) scopes.add(n);
       scope.parentElement.hidden = c !== ym && c !== "IIJmio" && !scopes.size;
       scope.replaceChildren(new Option("未指定", ""));
@@ -762,6 +767,7 @@
       if (c === ym) scope.add(new Option("シンプル3", "シンプル3"));
       if (c === "IIJmio") scope.add(new Option("25ギガプラン", "25ギガプラン"));
       const names = new Set([
+        ...(c === "J:COM MOBILE" ? [...offers16.slice(0,3).map(v => v[0]), "データ盛"] : []),
         ...(checks14[c] || []).flatMap((r) => r.slice(0, 2)),
         ...(c === ocn13.brand
           ? [

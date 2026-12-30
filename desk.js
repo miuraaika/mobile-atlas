@@ -804,7 +804,7 @@ function compatible(brand, left, right, day, plan = "") {
     new Date(d).toISOString().slice(0, 10) === d;
   if (!isDay(day))
     return { ...unknown, reason: "正しい対象日を指定してください。" };
-  const historical = archivedPair13(brand, a, b, day, plan) || check14(brand,a,b,day);
+  const historical = check16(brand,a,b,day,plan) || archivedPair13(brand, a, b, day, plan) || check14(brand,a,b,day);
   if (historical) return historical;
   const inRange = matching.filter(
     (r) => (!r[4] || day >= r[4]) && (!r[5] || day <= r[5]),
@@ -4637,3 +4637,63 @@ const limits15={
  "だれでもモバイル":["電話10分かけ放題の初月0円と事務手数料実質無料は同じ表に記載。再契約は対象外です。新規での重複適用は要確認です。","https://daredemomobile.com/plan/10minkakeho.php"],
  "スターモバイル":["FS030Wの分割は2022年6月30日以前の登録で30回、2022年7月1日以降は36回。いずれも月550円引き。途中解約の残債は一括払い。別の特典との併用は要確認です。","https://www.starservice.jp/pdf/termsImportant.pdf"]
 };
+
+// V16
+const offers16=[
+  [
+    "最強ヤング割（2022年12月受付開始・モバイル）",
+    "2022-12-01",
+    "2023-05-31",
+    "https://newsreleases.jcom.co.jp/files/2022/11/22112401_print.pdf",
+    "Aプラン ST。就学児から26歳まで。新規またはD・A（STを除く）からの移行。対象容量は5・10・20GB。6カ月間。同居家族を含め最大5回線。対象のセット契約でデータ盛と併用可。"
+  ],
+  [
+    "最強ヤング割（2023年12月受付開始・モバイル）",
+    "2023-12-01",
+    "2024-05-31",
+    "https://newsreleases.jcom.co.jp/news/20231129_9298.html",
+    "Aプラン ST/SU（音声＋データ）。就学児から26歳まで。新規またはD・A（STを除く）からの移行。初日は10時開始。対象容量は5・10・20GB。6カ月間。同居家族を含め最大5回線。対象のセット契約でデータ盛と併用可。"
+  ],
+  [
+    "最強ヤング割（2024年12月受付開始・モバイル）",
+    "2024-12-01",
+    "2025-05-31",
+    "https://newsreleases.jcom.co.jp/files/2024/11/24112801.pdf",
+    "Aプラン ST/SU（音声＋データ）。15歳以下は新規発番または他社MNP。16〜22歳（SUは18〜22歳）は他社MNP。初日は正午開始。対象容量は5・10・20GB。6カ月間。同居家族を含め最大5回線。公式にデータ盛との併用例あり。個別の併用条件は要確認。"
+  ],
+  [
+    "J:COMモバイル セット割（2025年7月発表時）",
+    "2025-07-01",
+    "2025-10-31",
+    "https://newsreleases.jcom.co.jp/info/20250630_16942.html",
+    "指定サービスとセットで12月末までに開通。開通翌月から月1,628円引き×6カ月。一部割引と併用不可。延長の有無は別途確認。"
+  ],
+  [
+    "シニア60割 かけ放題（60分/回）",
+    "2025-07-01",
+    "2025-12-31",
+    "https://newsreleases.jcom.co.jp/info/20250630_16942.html",
+    "60歳以上対象。通話オプション最大3カ月無料。期間後は通常料金で自動継続。対象外通話あり。"
+  ]
+];
+const contracts16 = ["電話10分かけ放題・新規", "電話10分かけ放題・再契約"];
+for (const [n,start,end,u] of offers16)
+  index12.push(["J:COM MOBILE","施策",n,"掲載期間",end,u,start,u]);
+function check16(c,a,b,day,plan) {
+  const pair = new Set([a,b]);
+  if (c === "J:COM MOBILE" && pair.has("データ盛")) {
+    const row = offers16.slice(0,3).find(v=>pair.has(v[0]));
+    if (!row) return;
+    const inside = day >= row[1] && day <= row[2];
+    if (!inside) return {state:"要確認",reason:"指定日は資料の受付期間（"+row[1]+" 〜 "+row[2]+"）外です。",url:row[3]};
+    return {state:row===offers16[2]?"要確認":"条件付きで併用可",
+      reason:row[1]+" 〜 "+row[2]+"。"+row[4],url:row[3]};
+  }
+  if (c === "だれでもモバイル" && contracts16.includes(plan) &&
+    ((plan===contracts16[1] && day==="2026-12-30" && (pair.has("事務手数料実質無料キャンペーン") || pair.has("初月利用料0円"))) || (pair.has("事務手数料実質無料キャンペーン") && pair.has("初月利用料0円")))) {
+    const excluded = plan===contracts16[1] && day==="2026-12-30";
+    return {state:excluded?"対象外":"要確認",
+      reason:"2026年12月30日照合の電話10分かけ放題では、再契約はキャンペーン対象外。新規は両特典が掲載されていますが、重複適用の明記はありません。別の日付は要確認。",
+      url:"https://daredemomobile.com/plan/10minkakeho.php"};
+  }
+}
