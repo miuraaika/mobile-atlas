@@ -275,6 +275,11 @@ function offerMatch(o) {
       o[2].some((t) => t.split("　").at(-1) === val("memory")))
   );
 }
+function intake20(a,contract){
+  if(!contract)return true;
+  const first=a.open || ((!a.revision || a.newEdition) ? a.start : "");
+  return !(first && contract<first) && !closed(a,contract);
+}
 function visible(a) {
   let c = val("carrier"),
     contract = val("contract"),
@@ -312,11 +317,8 @@ function visible(a) {
       t > asOf ||
       (a.earliest && t < a.earliest) ||
       contract > t ||
-      (contract &&
-        (((a.open || a.start) &&
-          (!a.revision || a.newEdition) &&
-          (a.open || a.start) > contract) ||
-          closed(a, contract))) ||
+      !intake20(a,contract) ||
+      (a.n==="U16バリュープラン" && t>"2025-11-30" && !contract && !val("status") && !val("q") && !showSaved) ||
       !rate(a).length
     )
       return false;
@@ -572,7 +574,7 @@ function guides17(p) {
   if (!p.guides17) return "";
   const ended = (p.c==="ahamo" || p.c==="楽天モバイル") && !services17(p,asat()).length;
   return (ended ? hint("過去の変更記録です。照会日は以下の追加料金を計算しません。") : "") + hint("要確認　2026年12月30日に照合した通常月額です。過去の申込時点の提供状況や料金、対象外通話、無料期間、他の特典との併用は原典をご確認ください。") +
-    p.guides17.map(([msg,u])=>hint(esc(msg))+link(u,"オプションの根拠")).join("") +
+    p.guides17.filter(([msg])=>!(p.c==="LINEMO" && asat()<"2022-10-04" && msg.includes("留守電"))).map(([msg,u])=>hint(esc(msg))+link(u,"オプションの根拠")).join("") +
     (p.c==="ahamo"?hint("大盛りの試算対象は2022年6月9日から2026年11月30日まで。")+link("https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/ahamo.pdf","大盛りの提供終了・移行条件"):"");
 }
 function options14(a, t = asat()) {
@@ -580,6 +582,8 @@ function options14(a, t = asat()) {
     return [["5分通話無料",770],["かけ放題",1870]];
   if (a.c==="mineo" && a.calls17 && t<"2023-02-01")
     return a.calls17.filter(([n])=>t>="2022-03-01" && !n.startsWith("10分通話パック"));
+  if (a.libVoice20 && t<"2022-02-03")
+    return [["10分かけ放題",t<"2022-02-01"?935:770]];
   if (a.calls17) return a.calls17;
   if (!a.full14) return a.opts;
   const current = t >= "2023-06-01";
@@ -796,6 +800,9 @@ function planView(a) {
           "要確認　料金の適用開始日が未確認です。表示額は資料掲載時の参考額です。",
         )
       : "") +
+    (a.n==="U16バリュープラン" && asat()>="2025-12-01"?hint("2025年12月1日にU18へ自動移行。移行後の料金はU18バリュープランを参照してください。"):"") +
+    (a.n==="U18バリュープラン"?hint("通常の料金境界は3GBです。U18ギガ増量（2025年12月〜2026年5月受付）またはau U18応援（2026年12月受付開始）の適用者は10GBまで下の料金です。23歳の誕生月の翌月から20GBの料金です。"):"") +
+    (a.historic20 ? hint("旧料金表です。受付終了日・既契約の継続条件は要確認です。"):"") +
     (a.neo14 && asat() === "2025-02-28" ? hint("要確認　" + esc(a.note)) : "") +
     (a.review14 ? hint("要確認　" + esc(a.note)) : "") +
     (a.notice && a.notice.dt <= asat()
@@ -855,6 +862,7 @@ function planView(a) {
       hd("history", "受付・適用期間") +
       fact("提供開始日", a.revision ? "" : date(a.start)) +
       fact("新規受付開始", a.open ? date(a.open) : "資料で未確認") +
+      (a.available20 ? fact("申込・料金資料の確認日",date(a.available20)+"（受付初日は未確定）"):"") +
       fact("新規受付終了", date(a.end)) +
       fact(
         "既存契約",

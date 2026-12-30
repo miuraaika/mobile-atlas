@@ -5,7 +5,7 @@
     content="width=device-width,initial-scale=1"
   />
   <title>公式資料の取得履歴 | Mobile Atlas</title>
-  <link rel="stylesheet" href="style.css?v=4bf33c8bbb3ec3ae" />
+  <link rel="stylesheet" href="style.css?v=38842e25ef392d8f" />
   <style>
     main {
       max-width: 980px;
@@ -89,6 +89,14 @@
     <div class="kicker">MOBILE ATLAS　/　SOURCES</div>
     <h1>公式資料の取得履歴</h1>
     <p id="stats"></p>
+    <details id="intake">
+      <summary id="openTitle20">プランの受付期間</summary>
+      <p>容量ごとに集計しています。新規受付・提供開始・料金改定は別の日になることがあります。終了記録がない場合も、現在申し込めるかは原典で確認してください。</p>
+      <label>ブランド <select id="openBrand20"><option value="">すべて</option></select></label>
+      <label>表示 <select id="onlyOpen20"><option value="pending">受付開始日が未確認</option><option value="all">すべて</option></select></label>
+      <p id="openCount20"></p>
+      <div id="openRows20" style="max-height:24rem;overflow:auto;overflow-wrap:anywhere"></div>
+    </details>
     <details>
       <summary id="feeTitle15">適用開始日が未確認の料金</summary>
       <p>
@@ -173,17 +181,40 @@
     <details id="retail"></details>
   </main>
 
-  <script src="sources.js?v=4bf33c8bbb3ec3ae"></script>
-  <script src="updates.js?v=4bf33c8bbb3ec3ae"></script>
-  <script src="plans.js?v=4bf33c8bbb3ec3ae"></script>
-  <script src="devices.js?v=4bf33c8bbb3ec3ae"></script>
-  <script src="mineo.js?v=4bf33c8bbb3ec3ae"></script>
-  <script src="extra.js?v=4bf33c8bbb3ec3ae"></script>
-  <script src="desk.js?v=4bf33c8bbb3ec3ae"></script>
+  <script src="sources.js?v=38842e25ef392d8f"></script>
+  <script src="updates.js?v=38842e25ef392d8f"></script>
+  <script src="plans.js?v=38842e25ef392d8f"></script>
+  <script src="devices.js?v=38842e25ef392d8f"></script>
+  <script src="mineo.js?v=38842e25ef392d8f"></script>
+  <script src="extra.js?v=38842e25ef392d8f"></script>
+  <script src="desk.js?v=38842e25ef392d8f"></script>
   <script>
     const $ = (s) => document.querySelector(s),
       info = atlasUpdates,
       labels = new Map();
+    for (const c of new Set(plans.map(p=>p.c))) $("#openBrand20").add(new Option(c,c));
+    function openAudit20(){
+      const brand=$("#openBrand20").value, all=plans.filter(p=>!brand || p.c===brand);
+      const group=all.filter(p=>!p.open), box=$("#openRows20");
+      $("#openTitle20").textContent="新規受付日の確認状況　"+plans.filter(p=>!p.open).length+"件未確認";
+      $("#openCount20").textContent=all.length+"件中、開始日を収録 "+(all.length-group.length)+"件 ／ 未確認 "+group.length+"件";
+      box.replaceChildren();
+      for(const p of $("#onlyOpen20").value==="pending"?group:all){
+        const a=document.createElement("p"), h=document.createElement("strong");
+        h.textContent=p.c+"　"+p.n;
+        a.append(h,document.createElement("br"),"受付開始 "+(p.open||"未確認")+" ／ 終了 "+(p.end||"記録なし"));
+        if(p.available20)a.append(" ／ 申込・料金資料 "+p.available20+"（初日未確定）");
+        if(p.note)a.append(document.createElement("br"),p.note);
+        p.refs.forEach((id,i)=>{
+          const url=sources[id]||id;
+          if(typeof url!=="string"||!url.startsWith("https://"))return;
+          const l=document.createElement("a");l.href=url;l.rel="noopener noreferrer";l.target="_blank";l.textContent=" 資料"+(i+1);a.append(l);
+        });
+        box.append(a);
+      }
+    }
+    $("#openBrand20").onchange=$("#onlyOpen20").onchange=openAudit20;
+    openAudit20();
     const pending15 = plans.filter((p) => p.versions.some(([day]) => !day));
     $("#feeTitle15").textContent =
       "適用開始日が未確認の料金 " + pending15.length + "件";
@@ -514,4 +545,5 @@
     $("#sourceState").onchange = $("input").oninput = show;
     show();
   </script>
+<script>if(location.hash==="#intake") document.getElementById("intake").open=true;</script>
 </html>
