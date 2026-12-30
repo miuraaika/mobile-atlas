@@ -362,6 +362,7 @@ function visible(a) {
     .trim()
     .split(/[ 　]+/)
     .every((x) => {
+      if(device && /^5g$/i.test(x.normalize("NFKC")) && a.s[11]?.includes("5G非対応"))return false;
       const cap = x.normalize("NFKC").match(/^(\d+(?:\.\d+)?)gb$/i);
       return cap && !device
         ? rate(a).some(([g]) => g > 0 && g === Number(cap[1]))
@@ -393,7 +394,7 @@ function choose(a) {
   tab = 0;
   tier = 0;
   option = -1;
-  extrasChosen17.clear(); confirmed18=false; earlyVoice17=false;
+  extrasChosen17.clear(); ymJoined24=""; ymConfirmed24=false; confirmed18=false; earlyVoice17=false;
   discounts.clear();
 }
 function render(reset = false) {
@@ -547,6 +548,7 @@ function price(x, xn, y, yn) {
 function discList(a) {
   let d = [...(a.disc || [])];
   const contract21=val("contract");
+  if(a.unext24 && contract21 && (contract21<a.open || contract21>asat() || contract21>"2026-01-31"))d=d.filter(x=>x[1]!==1100);
   const months21=contract21 ? 12*(+asat().slice(0,4)- +contract21.slice(0,4)) + +asat().slice(5,7) - +contract21.slice(5,7) : 0;
   if(a.web21 && asat()>="2026-10-20" && (!contract21 || (contract21>="2026-10-20" && contract21<=asat() && months21<6)))
     d.push(["WEB得（要確認・新規Web音声、最大6か月）",a.web21]);
@@ -579,6 +581,34 @@ function selections(a) {
 }
 let earlyVoice17=false;
 const extrasChosen17 = new Set();
+let ymJoined24="",ymConfirmed24=false;
+function ymBenefit24(plan,joined,confirmed,day){
+  if(!plan.ym24 || !confirmed || !/^\d{4}-\d{2}-\d{2}$/.test(joined) || joined<"2019-11-29" || joined>day)return "";
+  const start=Date.parse(joined);
+  if(!Number.isFinite(start) || new Date(start).toISOString().slice(0,10)!==joined)return "";
+  const months=joined<="2023-06-13"?12:6;
+  const last=new Date(Date.UTC(+joined.slice(0,4),+joined.slice(5,7)+months,0)).toISOString().slice(0,10);
+  return day<=last ? last : "";
+}
+function optionFees24(plan){
+  const rows=priced18(plan);
+  const last=ymBenefit24(plan,ymJoined24,ymConfirmed24,asat());
+  if(!last)return rows;
+  return rows.map(([n,v])=>n==="データ増量オプション"?[n+"（特典適用・"+date(last)+"まで）",0]:[n,v]);
+}
+function ymControls24(plan){
+  if(!plan.ym24)return "";
+  return '<label>データ増量オプションの初回加入日<input type="date" data-ymday="1" min="2019-11-29" max="'+asat()+'" value="'+esc(ymJoined24)+'"></label>'+
+    '<label><input type="checkbox" data-ymok="1" '+(ymConfirmed24?'checked':'')+'> 個人契約で初加入・同時申込などの適用条件を確認済み</label>'+
+    hint("加入日と条件を確認し、下のデータ増量オプションを選択すると、無料月を反映します。再加入で無料期間は延長されません。");
+}
+function ymMessage24(plan){
+  if(!plan.ym24)return "";
+  const last=ymBenefit24(plan,ymJoined24,ymConfirmed24,asat());
+  if(last)return hint("データ増量を選ぶと、"+date(last)+"までは無料。継続の場合は翌月から月550円です。");
+  if(ymConfirmed24&&(!ymJoined24 || ymJoined24>asat() || ymJoined24<"2019-11-29"))return hint("要確認　初回加入日が未入力または対象期間外です。増量を選ぶと通常月550円で計算します。");
+  return hint("データ増量は通常月550円。対象者は加入月とその翌月から12か月（2023年6月13日までの加入）または6か月（同14日以降）が無料です。");
+}
 function guides17(p) {
   if (!p.guides17) return "";
   const ended = (p.c==="ahamo" || p.c==="楽天モバイル") && !services17(p,asat()).length;
@@ -637,7 +667,7 @@ function total(a) {
     d = discList(a),
     sum = 0,
     fee = option === -1 ? 0 : (options14(a)?.[option]?.[1] ?? null);
-  const extras = priced18(a);
+  const extras = optionFees24(a);
   for (const i of extrasChosen17) {
     const amount=extras[i]?.[1];
     if (!Number.isSafeInteger(amount)||amount<0||fee===null) return [f,null,null,null];
@@ -792,7 +822,7 @@ function planView(a) {
     (r) => !["条件付き可", "可"].includes(r.state),
   );
   const webChosen = a.web21 && [...discounts].some(i=>d[i]?.[0].startsWith("WEB得"));
-  const limited = (a.senior22 && option>=a.opts.length) || (a.c==="LINEMO" && option>=a.opts?.length) || webChosen || a.noYear || [...discounts].some((i) => d[i]?.[4]);
+  const limited = (a.ym24 && extrasChosen17.size && ymBenefit24(a,ymJoined24,ymConfirmed24,asat())) || (a.senior22 && option>=a.opts.length) || (a.c==="LINEMO" && option>=a.opts?.length) || webChosen || a.noYear || [...discounts].some((i) => d[i]?.[4]);
   const caution =
     reference(a) ||
     needsReview(a) ||
@@ -802,6 +832,9 @@ function planView(a) {
     limited ||
     monthly == null;
   let p =
+    (a.shared24 ? hint("子回線単体の追加額です。親回線の月額が別途必要です。"):"") +
+    (a.trace24 && val("contract") ? hint("受付初日は要確認。"+date(a.trace24[0])+"　"+a.trace24[1]):"") +
+    ymMessage24(a) +
     picker +
     price(
       (caution ? "要確認 ・ " : "") +
@@ -909,7 +942,8 @@ function planView(a) {
       hd("history", "受付・適用期間") +
       fact("提供開始日", a.revision ? "" : date(a.start)) +
       fact("新規受付開始", a.open ? date(a.open) : "資料で未確認") +
-      (a.available20 ? fact("申込・料金資料の確認日",date(a.available20)+"（受付初日は未確定）"):"") +
+      (a.trace24 ? fact("申込に関する記録",date(a.trace24[0])+"　"+a.trace24[1])+link(a.trace24[2],"当時の申込資料") : "") +
+      (!a.trace24 && a.available20 ? fact("申込・料金資料の確認日",date(a.available20)+"（受付初日は未確定）"):"") +
       fact("新規受付終了", date(a.end)) +
       fact(
         "既存契約",
@@ -993,7 +1027,7 @@ function planView(a) {
             .join("")
         : "<p>選択可能なオプションは未登録です。</p>") +
       (services17(a,asat()).length ? hd("layers-3","付加サービス（複数選択可）") +
-        priced18(a).map((v,i)=>check("addon",i,v,extrasChosen17.has(i))).join("") : "") +
+        ymControls24(a)+optionFees24(a).map((v,i)=>check("addon",i,v,extrasChosen17.has(i))).join("") : "") +
       (eligible18(a)?'<label><input type="checkbox" data-confirm18="1" '+(confirmed18?'checked':'')+'>音声オプション定額料割引の条件を確認済み（通常月）</label>':"") +
       guides17(a) +
       hint(
@@ -1186,7 +1220,7 @@ function phoneView(a) {
     (a.launch && !a.alert
       ? hd(
           "smartphone",
-          a.m === "Google" ? "Google ストア発売時価格" : "メーカー発売時価格",
+          a.m==="ASUS" ? "国内発売時の希望小売価格" : a.m === "Google" ? "Google ストア発売時価格" : "メーカー発売時価格",
         ) +
         Object.entries(a.launch)
           .map(([cap, v]) => fact(esc(cap), money(v)))
@@ -1229,10 +1263,11 @@ function phoneView(a) {
     (a.rollouts.length
       ? hd("history", a.c==="docomo"?"ドコモのOS配信履歴":"OS配信履歴") +
         hint(
-          "日付は配信開始日です。配信が最後になるか、サポートがいつ終了するかはこの履歴からは判断できません。",
+          "配信日には同じOSの再開・対象ビルド追加を含みます。配信が最後になるか、サポートがいつ終了するかはこの履歴からは判断できません。",
         ) +
-        a.rollouts.map(([day, os]) => fact(date(day), os)).join("") +
-        link(a.rollouts[0][2], "機種別アップデート情報 " + (a.rollouts[0][3]||a.n))
+        a.rollouts.map(([day,os,url,checked])=>fact(date(day),os) +
+          (a.pause24?.includes(url) ? hint("この更新は配信停止・再開のお知らせがあります。更新後のビルドと現在の配信状況を原典で確認してください。") : "") +
+          link(url,"機種別アップデート情報 "+os+" ・確認 "+(checked||a.n))).join("")
       : "") +
     (a.extraSpecs.length
       ? hd("layers-3", "項目別の根拠と確認範囲") +
@@ -1581,6 +1616,8 @@ $("detail").addEventListener("change", (e) => {
   if ("confirm18" in x) confirmed18=e.target.checked;
   if ("opt" in x || "voiceperiod" in x) confirmed18=false;
   if ("voiceperiod" in x) earlyVoice17=e.target.value==="old";
+  if("ymday"in x){ymJoined24=e.target.value;ymConfirmed24=false;}
+  if("ymok"in x)ymConfirmed24=e.target.checked;
   if ("addon" in x) {
     if (e.target.checked) extrasChosen17.add(+x.addon);
     else extrasChosen17.delete(+x.addon);

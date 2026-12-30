@@ -5,7 +5,7 @@
     content="width=device-width,initial-scale=1"
   />
   <title>公式資料の取得履歴 | Mobile Atlas</title>
-  <link rel="stylesheet" href="style.css?v=ac6bb12335b23d3d" />
+  <link rel="stylesheet" href="style.css?v=e21b89e3a82ff923" />
   <style>
     main {
       max-width: 980px;
@@ -89,12 +89,20 @@
     <div class="kicker">MOBILE ATLAS　/　SOURCES</div>
     <h1>公式資料の取得履歴</h1>
     <p id="stats"></p>
+    <details id="review24">
+      <summary>今回の照合結果と未確認の範囲</summary>
+      <p>2026年12月30日調査。過去5年の対象は2021年12月30日以降です。以前に始まったプランの一部も含みます。すべての受付期間、特典、終了日を収録しているわけではありません。</p>
+      <p>前回通信エラーの保存版11件は再取得し、前回の保存データと一致しました。冒頭の更新処理の件数とは別集計です。</p>
+      <p id="checks24"></p>
+      <p>申込資料は、新規申込の対象期間や申込窓口を確認できた記録です。キャンペーンの開始日、既存利用者の変更受付日、保存日は新規受付開始日とは区別しています。</p>
+      <p>端末の初期OSは発売当初の国内仕様です。個体ごとの出荷時や購入時のバージョンは異なる場合があります。配信履歴と最終OSは別項目です。</p>
+    </details>
     <details id="intake">
       <summary id="openTitle20">プランの受付期間</summary>
       <p>容量ごとに集計しています。保存版の日付は資料の存在を確認した日です。新規受付・提供開始・料金改定は別の日になることがあります。終了記録がない場合も、現在申し込めるかは原典で確認してください。</p>
       <label>ブランド <select id="openBrand20"><option value="">すべて</option></select></label>
       <label>プラン名 <input id="openQuery21" type="search" placeholder="例　ギガプラン"></label>
-      <label>表示 <select id="onlyOpen20"><option value="pending">受付開始日が未確認</option><option value="record">初日未確認・日付付き資料あり</option><option value="all">すべて</option></select></label>
+      <label>表示 <select id="onlyOpen20"><option value="pending">受付開始日が未確認</option><option value="trace">初日未確認・申込窓口や新規対象期間の記録あり</option><option value="record">初日未確認・日付付き資料あり</option><option value="all">すべて</option></select></label>
       <p id="openCount20"></p>
       <div id="openRows20" style="max-height:24rem;overflow:auto;overflow-wrap:anywhere"></div>
     </details>
@@ -186,13 +194,13 @@
     <details id="retail"></details>
   </main>
 
-  <script src="sources.js?v=ac6bb12335b23d3d"></script>
-  <script src="updates.js?v=ac6bb12335b23d3d"></script>
-  <script src="plans.js?v=ac6bb12335b23d3d"></script>
-  <script src="devices.js?v=ac6bb12335b23d3d"></script>
-  <script src="mineo.js?v=ac6bb12335b23d3d"></script>
-  <script src="extra.js?v=ac6bb12335b23d3d"></script>
-  <script src="desk.js?v=ac6bb12335b23d3d"></script>
+  <script src="sources.js?v=e21b89e3a82ff923"></script>
+  <script src="updates.js?v=e21b89e3a82ff923"></script>
+  <script src="plans.js?v=e21b89e3a82ff923"></script>
+  <script src="devices.js?v=e21b89e3a82ff923"></script>
+  <script src="mineo.js?v=e21b89e3a82ff923"></script>
+  <script src="extra.js?v=e21b89e3a82ff923"></script>
+  <script src="desk.js?v=e21b89e3a82ff923"></script>
   <script>
     const $ = (s) => document.querySelector(s),
       info = atlasUpdates,
@@ -206,12 +214,13 @@
       $("#openTitle20").textContent="新規受付日の確認状況　"+plans.filter(p=>!p.open).length+"件未確認";
       $("#openCount20").textContent=all.length+"件中、開始日を収録 "+(all.length-group.length)+"件 ／ 未確認 "+group.length+"件";
       box.replaceChildren();
-      for(const p of $("#onlyOpen20").value==="pending"?group:$("#onlyOpen20").value==="record"?group.filter(p=>p.available20):all){
+      for(const p of $("#onlyOpen20").value==="pending"?group:$("#onlyOpen20").value==="trace"?group.filter(p=>p.trace24):$("#onlyOpen20").value==="record"?group.filter(p=>p.available20):all){
         const a=document.createElement("p"), h=document.createElement("strong");
         h.textContent=p.c+"　"+p.n;
         a.append(h,document.createElement("br"),"受付開始 "+(p.open||"未確認")+" ／ 終了 "+(p.end||"記録なし"));
         if(!p.open && p.start && !p.revision)a.append(" ／ 提供開始 "+p.start+"（受付初日は未確認）");
-        if(p.available20)a.append(" ／ 資料確認日 "+p.available20+"（初日未確定）");
+        if(p.trace24)a.append(document.createElement("br"),"申込関連資料 "+p.trace24[0]+"　"+p.trace24[1]);
+        else if(p.available20)a.append(" ／ 資料確認日 "+p.available20+"（初日未確定）");
         if(p.note)a.append(document.createElement("br"),p.note);
         p.refs.forEach((id,i)=>{
           const url=sources[id]||id;
@@ -290,6 +299,7 @@
       "GPUの記載にはシリーズ名のみの " +
       phones.filter((p) => p.s[1]?.includes("シリーズのみ")).length +
       " 件を含みます。海外仕様は国内版の集計から除外しています。配信済みのOSやセキュリティ更新期限から終了時のOSは推定していません。";
+    $("#checks24").textContent="受付開始日が未確認の"+plans.filter(p=>!p.open).length+"件のうち、申込関連資料を別記したものは"+plans.filter(p=>p.trace24&&!p.open).length+"件。端末の最終OSは"+phones.filter(p=>!p.s[15]).length+"件が未確認です。";
     const specs = el($("#specStatus"), "table", "");
     specs.style.cssText = "width:100%;text-align:left";
     ["項目", "記載", "うち参考", "空欄"].forEach((v, i) =>

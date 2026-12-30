@@ -233,7 +233,7 @@
           <option>ドコモ報道発表</option>
           <option>料金改定表</option><option>旧プラン・割引一覧</option>
           <option>施策・料金の公式一覧</option>
-          <option>関連特典（回線料金外）</option>
+          <option>関連特典（回線料金外）</option><option>端末関連特典</option>
           <option>終了施策（日付未確認）</option>
           <option>Wayback保存資料</option>
           <option>条件要約</option>
@@ -262,13 +262,13 @@
     <div id="rows"></div>
     <footer><button id="more">次の30件を表示</button></footer>
   </main>
-  <script src="sources.js?v=ac6bb12335b23d3d"></script>
-  <script src="updates.js?v=ac6bb12335b23d3d"></script>
-  <script src="plans.js?v=ac6bb12335b23d3d"></script>
-  <script src="devices.js?v=ac6bb12335b23d3d"></script>
-  <script src="mineo.js?v=ac6bb12335b23d3d"></script>
-  <script src="extra.js?v=ac6bb12335b23d3d"></script>
-  <script src="desk.js?v=ac6bb12335b23d3d"></script>
+  <script src="sources.js?v=e21b89e3a82ff923"></script>
+  <script src="updates.js?v=e21b89e3a82ff923"></script>
+  <script src="plans.js?v=e21b89e3a82ff923"></script>
+  <script src="devices.js?v=e21b89e3a82ff923"></script>
+  <script src="mineo.js?v=e21b89e3a82ff923"></script>
+  <script src="extra.js?v=e21b89e3a82ff923"></script>
+  <script src="desk.js?v=e21b89e3a82ff923"></script>
   <script>
     const by = (id) => document.getElementById(id),
       query = new URLSearchParams(location.search);
@@ -372,7 +372,8 @@
         if(found){
           const item=records.at(-1);
           item.text+=" "+found[4];
-          if(/ネットスーパー|ペンギンでんき/.test(found[4]))item.type="関連特典（回線料金外）";
+          if(/決済・特典等|ネットスーパー|ペンギンでんき/.test(found[4]))item.type="関連特典（回線料金外）";
+          if(found[4].startsWith("端末関連。"))item.type="端末関連特典";
           if(conditions22.includes(found)&& !atlasUpdates.issues[u]&&!atlasUpdates.sources[u]?.[1] && !atlasUpdates.sources[u])item.flag="2026年12月30日に期間を照合。適用対象と申込時刻は原典を確認。";
         }
       }
