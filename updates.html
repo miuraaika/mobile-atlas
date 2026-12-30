@@ -5,7 +5,7 @@
     content="width=device-width,initial-scale=1"
   />
   <title>公式資料の取得履歴 | Mobile Atlas</title>
-  <link rel="stylesheet" href="style.css?v=85055c23a8557d31" />
+  <link rel="stylesheet" href="style.css?v=ac6bb12335b23d3d" />
   <style>
     main {
       max-width: 980px;
@@ -91,7 +91,7 @@
     <p id="stats"></p>
     <details id="intake">
       <summary id="openTitle20">プランの受付期間</summary>
-      <p>容量ごとに集計しています。新規受付・提供開始・料金改定は別の日になることがあります。終了記録がない場合も、現在申し込めるかは原典で確認してください。</p>
+      <p>容量ごとに集計しています。保存版の日付は資料の存在を確認した日です。新規受付・提供開始・料金改定は別の日になることがあります。終了記録がない場合も、現在申し込めるかは原典で確認してください。</p>
       <label>ブランド <select id="openBrand20"><option value="">すべて</option></select></label>
       <label>プラン名 <input id="openQuery21" type="search" placeholder="例　ギガプラン"></label>
       <label>表示 <select id="onlyOpen20"><option value="pending">受付開始日が未確認</option><option value="record">初日未確認・日付付き資料あり</option><option value="all">すべて</option></select></label>
@@ -186,13 +186,13 @@
     <details id="retail"></details>
   </main>
 
-  <script src="sources.js?v=85055c23a8557d31"></script>
-  <script src="updates.js?v=85055c23a8557d31"></script>
-  <script src="plans.js?v=85055c23a8557d31"></script>
-  <script src="devices.js?v=85055c23a8557d31"></script>
-  <script src="mineo.js?v=85055c23a8557d31"></script>
-  <script src="extra.js?v=85055c23a8557d31"></script>
-  <script src="desk.js?v=85055c23a8557d31"></script>
+  <script src="sources.js?v=ac6bb12335b23d3d"></script>
+  <script src="updates.js?v=ac6bb12335b23d3d"></script>
+  <script src="plans.js?v=ac6bb12335b23d3d"></script>
+  <script src="devices.js?v=ac6bb12335b23d3d"></script>
+  <script src="mineo.js?v=ac6bb12335b23d3d"></script>
+  <script src="extra.js?v=ac6bb12335b23d3d"></script>
+  <script src="desk.js?v=ac6bb12335b23d3d"></script>
   <script>
     const $ = (s) => document.querySelector(s),
       info = atlasUpdates,
@@ -211,7 +211,7 @@
         h.textContent=p.c+"　"+p.n;
         a.append(h,document.createElement("br"),"受付開始 "+(p.open||"未確認")+" ／ 終了 "+(p.end||"記録なし"));
         if(!p.open && p.start && !p.revision)a.append(" ／ 提供開始 "+p.start+"（受付初日は未確認）");
-        if(p.available20)a.append(" ／ 申込・料金資料 "+p.available20+"（初日未確定）");
+        if(p.available20)a.append(" ／ 資料確認日 "+p.available20+"（初日未確定）");
         if(p.note)a.append(document.createElement("br"),p.note);
         p.refs.forEach((id,i)=>{
           const url=sources[id]||id;

@@ -227,6 +227,7 @@ function rate(a, t = asat()) {
   return v ? v[1] : [];
 }
 function displayName(a) {
+  if(a.lite23)return "NEOプランLite（当初20GB・後に35GB）";
   return a.changingName ? a.n.replace(/\d+GB$/, labelGB(rate(a)[0]?.[0])) : a.n;
 }
 function closed(a, t = asat()) {
@@ -586,6 +587,15 @@ function guides17(p) {
     (p.c==="ahamo"?hint("大盛りの試算対象は2022年6月9日から2026年11月30日まで。")+link("https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/ahamo.pdf","大盛りの提供終了・移行条件"):"");
 }
 function options14(a, t = asat()) {
+  if(a.nu23 && a.calls17){
+    const d=val("contract");
+    return a.calls17.filter(([name,fee])=>{
+      if(fee===490)return t>="2022-01-19";
+      if(fee!==1430)return true;
+      if(t<"2022-12-21")return false;
+      return t>="2023-02-01" || !d || d>="2022-12-21";
+    }).map(([name,fee])=>[fee===1430?"かけ放題（ドコモ・au限定、1回120分まで・開始日参考）":name,fee]);
+  }
   if(a.senior22 && a.opts){
     if(t<"2022-03-01") return a.opts;
     const ten=["やさしい10分かけ放題（契約者60歳以上・電話サポート付）",935];
@@ -840,6 +850,7 @@ function planView(a) {
     (a.n==="U18バリュープラン"?hint("通常の料金境界は3GBです。U18ギガ増量（2025年12月〜2026年5月受付）またはau U18応援（2026年12月受付開始）の適用者は10GBまで下の料金です。23歳の誕生月の翌月から20GBの料金です。"):"") +
     (a.historic20 ? hint("旧料金表です。受付終了日・既契約の継続条件は要確認です。"):"") +
     (a.neo14 && asat() === "2025-02-28" ? hint("要確認　" + esc(a.note)) : "") +
+    (a.nu23 ? hint("要確認　かけ放題はドコモ・au回線のみ。2022年12月21日の新規追加開始は報道参考。MNP同時は利用開始翌日から適用。既存回線は2023年1月から申込、翌月適用。5分定額は2022年1月19日20時開始予定の告知です。") : "") +
     (a.review14 ? hint("要確認　" + esc(a.note)) : "") +
     (a.notice && a.notice.dt <= asat()
       ? hint(
@@ -908,6 +919,7 @@ function planView(a) {
             ? "後継プランへ移行"
             : "",
       ) +
+      (a.lite23 ? fact("容量の確認記録","2022年4月提供開始時・2023年3月発表は20GB。旧プラン掲載値35GB。改定日未確認。") : "") +
       hd("calendar-days", "収録した料金履歴") +
       versions19(a)
         .map(([start, rows],i,all) =>
