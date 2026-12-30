@@ -183,6 +183,7 @@ $("extra").innerHTML =
       '" value="' +
       asOf +
       '"></label>' +
+      sel("sbDate19","SoftBank 2026年7月改定",["7月1日（通常）","7月21日（一部の20日締め）"]) +
       sel("known", "適用時期", ["適用日の記録あり"]) +
       sel("status", "受付状況", ["終了記録あり", "終了記録なし"]) +
       sel("size", "容量（最大枠）", [
@@ -207,6 +208,10 @@ const val = (id) => $(id)?.value || "",
   asat = () => val("at") || asOf;
 const labelGB = (g) =>
   g == null ? "容量未確認" : g === 0 ? "無制限" : g + "GB";
+function versions19(a) {
+  if(a.c!=="SoftBank" || !val("sbDate19").startsWith("7月21日")) return a.versions;
+  return a.versions.map((v,i)=>i>0 && v[0]==="2026-07-01"?["2026-07-21",v[1]]:v);
+}
 function version(a, t) {
   if (a.neo14 && t === "2025-02-28" && val("contract") === t)
     return [t, a.versions[1][1]];
@@ -215,7 +220,7 @@ function version(a, t) {
       ? undefined
       : [a.history14[0], [[a.history14[2], a.history14[3]]]];
 
-  return a.versions.filter(([start]) => !start || start <= t).at(-1);
+  return versions19(a).filter(([start]) => !start || start <= t).at(-1);
 }
 function rate(a, t = asat()) {
   const v = version(a, t);
@@ -571,8 +576,10 @@ function guides17(p) {
     (p.c==="ahamo"?hint("大盛りの試算対象は2022年6月9日から2026年11月30日まで。")+link("https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/ahamo.pdf","大盛りの提供終了・移行条件"):"");
 }
 function options14(a, t = asat()) {
-  if (a.n==="5Gギガホ プレミア" && (earlyVoice17 || t<"2023-07-01"))
+  if ((a.legacyVoice19 || a.n==="5Gギガホ プレミア") && (earlyVoice17 || t<"2023-07-01"))
     return [["5分通話無料",770],["かけ放題",1870]];
+  if (a.c==="mineo" && a.calls17 && t<"2023-02-01")
+    return a.calls17.filter(([n])=>t>="2022-03-01" && !n.startsWith("10分通話パック"));
   if (a.calls17) return a.calls17;
   if (!a.full14) return a.opts;
   const current = t >= "2023-06-01";
@@ -806,6 +813,11 @@ function planView(a) {
             : "新規受付終了後の継続利用を確認できません。参考試算です。",
         )
       : "") +
+    (a.c==="mineo" && a.calls17 && asat()<"2022-03-01" ? hint("この日の旧通話オプションは要確認です。2022年3月開始のかけ放題は試算に含めません。"):"") +
+    (a.c==="mineo" && a.n==="マイそく プレミアム" ? hint(asat()<"2025-03-13"?"照会日の最大速度は3Mbpsです。":"照会日の最大速度は5Mbpsです。"):"") +
+    (a.c==="SoftBank" && a.versions.slice(1).some(([d])=>d==="2026-07-01") ?
+      hint("月額改定日は通常7月1日、一部の20日締めでは7月21日です。詳細条件で変更できます。") +
+      link("https://www.softbank.jp/mobile/price_plan/renewal-2026/","改定日の原典") : "") +
     (a.table10
       ? hint(
           "公式掲載額の取得日　" +
@@ -853,10 +865,10 @@ function planView(a) {
             : "",
       ) +
       hd("calendar-days", "収録した料金履歴") +
-      a.versions
-        .map(([start, rows]) =>
+      versions19(a)
+        .map(([start, rows],i,all) =>
           fact(
-            start ? date(start) + " 〜" : "開始日未確認",
+            start ? date(start) + " 〜 " + (all[i+1]?.[0] ? date(new Date(Date.parse(all[i+1][0])-86400000).toISOString().slice(0,10)) : a.until ? date(a.until) : "最終収録版") : "開始日未確認",
             rows
               .map(([g, f]) => (a.cap || labelGB(g)) + "　" + money(f))
               .join("\n"),
@@ -914,7 +926,7 @@ function planView(a) {
         )
         .join("") +
       hd("phone", "通話オプション") +
-      (a.n==="5Gギガホ プレミア" && asat()>="2023-07-01" ?
+      ((a.legacyVoice19 || a.n==="5Gギガホ プレミア") && asat()>="2023-07-01" ?
         '<label>音声オプションの申込時期<select data-voiceperiod="1"><option value="new">2023年7月以降（未指定時の仮定）</option><option value="old" '+ (earlyVoice17?"selected":"") +'>2023年6月以前から継続</option></select></label>' : "") +
       (options14(a)
         ? [["追加なし", 0], ...options14(a)]
@@ -1209,7 +1221,10 @@ function phoneView(a) {
             " の機種情報です。選択した販売元の構成は別途確認してください。",
         )
       : "") +
-    specNames.map((name, i) => fact(name, a.s[i])).join("") +
+    specNames.map((name,i)=>fact(name,a.s[i])+
+      (i===1 && !a.s[1] && a.extraSpecs.some(x=>x.note.includes("Tensor G4のOpenCL") && x.status!=="保留") ?
+        hint("同じTensor G4の認証記録にはMali-G715の記載があります。この機種は認証一覧にないため、GPUは要確認です。")+
+        link("https://www.khronos.org/conformance/adopters/conformant-products/opencl","Khronos 認証番号435"):"")).join("") +
     (a.hardware.length
       ? hd("layers-3", "仕様表・取扱説明書") +
         a.hardware
@@ -1403,7 +1418,7 @@ document
     x.addEventListener("input", () => {
       const prev = selected;
       render(true);
-      if (x.id === "at" && prev && visible(prev)) {
+      if ((x.id === "at" || x.id==="sbDate19") && prev && visible(prev)) {
         choose(prev);
         render();
       }
