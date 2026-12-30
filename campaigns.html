@@ -225,7 +225,7 @@
           <option value="">すべての年</option>
         </select></label
       >
-      <label>申込日<input type="date" id="day" /></label>
+      <label>掲載期間内の日付<input type="date" id="day" /></label>
       <label
         >資料<select id="kind">
           <option value="">すべて</option>
@@ -233,6 +233,7 @@
           <option>ドコモ報道発表</option>
           <option>料金改定表</option><option>旧プラン・割引一覧</option>
           <option>施策・料金の公式一覧</option>
+          <option>関連特典（回線料金外）</option>
           <option>終了施策（日付未確認）</option>
           <option>Wayback保存資料</option>
           <option>条件要約</option>
@@ -261,13 +262,13 @@
     <div id="rows"></div>
     <footer><button id="more">次の30件を表示</button></footer>
   </main>
-  <script src="sources.js?v=8e3167fb5f6d093d"></script>
-  <script src="updates.js?v=8e3167fb5f6d093d"></script>
-  <script src="plans.js?v=8e3167fb5f6d093d"></script>
-  <script src="devices.js?v=8e3167fb5f6d093d"></script>
-  <script src="mineo.js?v=8e3167fb5f6d093d"></script>
-  <script src="extra.js?v=8e3167fb5f6d093d"></script>
-  <script src="desk.js?v=8e3167fb5f6d093d"></script>
+  <script src="sources.js?v=85055c23a8557d31"></script>
+  <script src="updates.js?v=85055c23a8557d31"></script>
+  <script src="plans.js?v=85055c23a8557d31"></script>
+  <script src="devices.js?v=85055c23a8557d31"></script>
+  <script src="mineo.js?v=85055c23a8557d31"></script>
+  <script src="extra.js?v=85055c23a8557d31"></script>
+  <script src="desk.js?v=85055c23a8557d31"></script>
   <script>
     const by = (id) => document.getElementById(id),
       query = new URLSearchParams(location.search);
@@ -367,8 +368,13 @@
         if (item) records.at(-1).text += " " + item[4];
       }
       if (range) {
-        const found=conditions17.find(v=>v[0]===n && v[1]===u && v[2]===memo && v[3]===d);
-        if(found) records.at(-1).text+=" "+found[4];
+        const found=conditions17.concat(conditions22).find(v=>v[0]===n && v[1]===u && v[2]===memo && v[3]===d);
+        if(found){
+          const item=records.at(-1);
+          item.text+=" "+found[4];
+          if(/ネットスーパー|ペンギンでんき/.test(found[4]))item.type="関連特典（回線料金外）";
+          if(conditions22.includes(found)&& !atlasUpdates.issues[u]&&!atlasUpdates.sources[u]?.[1] && !atlasUpdates.sources[u])item.flag="2026年12月30日に期間を照合。適用対象と申込時刻は原典を確認。";
+        }
       }
       records.at(-1).year = d.slice(0, 4);
       records.at(-1).documentDate = d;
@@ -680,7 +686,7 @@
           ),
         );
       by("help").textContent = day
-        ? "開始・終了の両日が判明したものだけを表示。期間未確認の" +
+        ? "掲載期間内の資料です。申込日・配送期限・特典適用日は異なる場合があります。期間未確認の" +
           chosen.filter((r) => !r.start || !r.end).length +
           "件は日付を消すと確認できます。"
         : "自動収集した未審査の情報は「資料」で各候補を選んでください。掲載件数には同じ施策の条件書と要約が含まれます。終了未確認の施策は受付中とは限りません。";

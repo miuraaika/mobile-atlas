@@ -234,6 +234,7 @@ function closed(a, t = asat()) {
 }
 function needsReview(a, t = asat()) {
   return Boolean(
+    (a.observed22 && t<a.observed22) ||
     (a.neo14 && t === "2025-02-28") ||
     a.review14 ||
     a.alert ||
@@ -277,6 +278,7 @@ function offerMatch(o) {
 }
 function intake20(a,contract){
   if(!contract)return true;
+  if(a.oldEdition22 && contract>a.until)return false;
   const first=a.open || ((!a.revision || a.newEdition) ? a.start : "");
   return !(first && contract<first) && !closed(a,contract);
 }
@@ -315,6 +317,7 @@ function visible(a) {
     if (
       (c && a.c !== c) ||
       t > asOf ||
+      (a.oldEdition22 && t>a.until) ||
       (a.earliest && t < a.earliest) ||
       contract > t ||
       !intake20(a,contract) ||
@@ -341,6 +344,7 @@ function visible(a) {
       brand,
       aliases[brand],
       displayName(a),
+      a.n==="新コース 音声 500MB" ? "0.5GB 500MB" : "",
       a.n.includes("eximo") ? "エクシモ" : "",
       a.n.includes("irumo") ? "イルモ" : "",
       device
@@ -512,7 +516,7 @@ const titles = {
 };
 function refs(a) {
   return (
-    hd("book-open", "公式資料") +
+    hd("book-open", device?"仕様・価格の出典":"公式資料") +
     unique([a.u, ...(a.refs || [])].filter((x) => x !== undefined))
       .map((id, i) =>
         link(
@@ -522,7 +526,7 @@ function refs(a) {
               ? "製品仕様・取扱情報"
               : device && a.refs?.[0] === id && a.m === "Apple"
                 ? "発売日・発売時価格"
-                : (device ? "メーカー資料" : "料金・サービス条件") +
+                : (device ? (a.external22?.includes(id)?"外部資料・参考値":"端末資料") : "料金・サービス条件") +
                   " " +
                   (i + 1)),
         ),
@@ -582,6 +586,13 @@ function guides17(p) {
     (p.c==="ahamo"?hint("大盛りの試算対象は2022年6月9日から2026年11月30日まで。")+link("https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/ahamo.pdf","大盛りの提供終了・移行条件"):"");
 }
 function options14(a, t = asat()) {
+  if(a.senior22 && a.opts){
+    if(t<"2022-03-01") return a.opts;
+    const ten=["やさしい10分かけ放題（契約者60歳以上・電話サポート付）",935];
+    if(t<"2022-08-01")return [...a.opts,ten];
+    const opt=["イオンでんわ フル（契約者60歳以上・条件要確認）",1210];
+    return [...a.opts,ten,opt];
+  }
   if(a.c==="日本通信SIM" && a.n==="合理的シンプル290" && t<"2024-03-01")
     return [["月70分無料通話",700],["通話かけ放題",1600]];
   if(a.c==="日本通信SIM" && a.n==="合理的 みんなのプラン" && t<"2023-04-28")
@@ -771,7 +782,7 @@ function planView(a) {
     (r) => !["条件付き可", "可"].includes(r.state),
   );
   const webChosen = a.web21 && [...discounts].some(i=>d[i]?.[0].startsWith("WEB得"));
-  const limited = (a.c==="LINEMO" && option>=a.opts?.length) || webChosen || a.noYear || [...discounts].some((i) => d[i]?.[4]);
+  const limited = (a.senior22 && option>=a.opts.length) || (a.c==="LINEMO" && option>=a.opts?.length) || webChosen || a.noYear || [...discounts].some((i) => d[i]?.[4]);
   const caution =
     reference(a) ||
     needsReview(a) ||
@@ -806,6 +817,9 @@ function planView(a) {
       : "") +
     "<p>税込の概算です。日割り・従量通話・端末代・手数料は含みません。</p>";
   let warnings =
+    (a.c==="イオンモバイル" && a.opts && asat()<"2022-03-01"?hint("通話定額の料金表は2022年3月版です。これより前の適用可否・金額は要確認。"):"") +
+    (a.observed22 && asat()<a.observed22?hint("約款掲載時の料金です。掲載以前の適用初日は要確認。"):"") +
+    (a.oldEdition22?hint("旧料金区分。2024年4月以降は同容量のやさしいプランを参照してください。"):"") +
     (a.month21 && asat().startsWith(a.month21)?hint("発売月です。日単位の提供開始は要確認。"):"") +
     (a.web21 && !val("contract")?hint("WEB得は新規Web契約限定です。契約日未入力のため開始月から6か月以内か要確認。"):"") +
     (a.c==="povo" && (val("contract")==="2021-09-29" || asat()==="2021-09-29")?hint("要確認　2021年9月29日午前9時がpovo1.0と2.0の切替時刻です。"):"") +
@@ -956,6 +970,8 @@ function planView(a) {
         )
         .join("") +
       hd("phone", "通話オプション") +
+      (a.senior22 && asat()>="2022-03-01"?hint("やさしい10分かけ放題は契約者が満60歳以上の個人向け。電話サポート付き。番号ごとに申込が必要です。出張費・対象外通話は別途。"):"") +
+      (a.senior22 && asat()>="2022-08-01"?hint("フルかけ放題は契約者本人が満60歳以上なら、通常1,650円から自動で440円引き。既加入者は60歳の誕生月から。該当時は1,210円の選択肢を使用してください。シェアは同一グループの対象回線ごとに適用。初月は日割り料が割引上限。この試算は通常月です。"):"") +
       (a.c==="LINEMO"?hint("契約日を入力すると対象月の割引候補が表示されます。契約月を対象プラン加入月と仮定した通常月の試算です。日割りや加入時期、プラン変更時の条件は原典を確認してください。"):"") +
       ((a.legacyVoice19 || a.n==="5Gギガホ プレミア") && asat()>="2023-07-01" ?
         '<label>音声オプションの申込時期<select data-voiceperiod="1"><option value="new">2023年7月以降（未指定時の仮定）</option><option value="old" '+ (earlyVoice17?"selected":"") +'>2023年6月以前から継続</option></select></label>' : "") +
@@ -1199,12 +1215,12 @@ function phoneView(a) {
           .join("")
       : hint("サポート終了日と最終OSは未確認です。")) +
     (a.rollouts.length
-      ? hd("history", "ドコモのOS配信履歴") +
+      ? hd("history", a.c==="docomo"?"ドコモのOS配信履歴":"OS配信履歴") +
         hint(
           "日付は配信開始日です。配信が最後になるか、サポートがいつ終了するかはこの履歴からは判断できません。",
         ) +
         a.rollouts.map(([day, os]) => fact(date(day), os)).join("") +
-        link(a.rollouts[0][2], "機種別アップデート情報 " + a.rollouts[0][3])
+        link(a.rollouts[0][2], "機種別アップデート情報 " + (a.rollouts[0][3]||a.n))
       : "") +
     (a.extraSpecs.length
       ? hd("layers-3", "項目別の根拠と確認範囲") +

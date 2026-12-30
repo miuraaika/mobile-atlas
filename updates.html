@@ -5,7 +5,7 @@
     content="width=device-width,initial-scale=1"
   />
   <title>公式資料の取得履歴 | Mobile Atlas</title>
-  <link rel="stylesheet" href="style.css?v=8e3167fb5f6d093d" />
+  <link rel="stylesheet" href="style.css?v=85055c23a8557d31" />
   <style>
     main {
       max-width: 980px;
@@ -94,7 +94,7 @@
       <p>容量ごとに集計しています。新規受付・提供開始・料金改定は別の日になることがあります。終了記録がない場合も、現在申し込めるかは原典で確認してください。</p>
       <label>ブランド <select id="openBrand20"><option value="">すべて</option></select></label>
       <label>プラン名 <input id="openQuery21" type="search" placeholder="例　ギガプラン"></label>
-      <label>表示 <select id="onlyOpen20"><option value="pending">受付開始日が未確認</option><option value="all">すべて</option></select></label>
+      <label>表示 <select id="onlyOpen20"><option value="pending">受付開始日が未確認</option><option value="record">初日未確認・日付付き資料あり</option><option value="all">すべて</option></select></label>
       <p id="openCount20"></p>
       <div id="openRows20" style="max-height:24rem;overflow:auto;overflow-wrap:anywhere"></div>
     </details>
@@ -125,13 +125,17 @@
       </p>
       <div id="coverage" style="max-height: 21rem; overflow: auto"></div>
     </details>
-    <details>
+    <details id="specReview">
       <summary>端末仕様の記載状況</summary>
       <p>
         販売元・型番ごとに集計します。記載数は内容を全件照合した件数ではありません。メーカーが公表していない項目や、今後確定する最終OSも未確認に含みます。
       </p>
       <p id="specBoundary"></p>
       <div id="specStatus"></div>
+      <p>参考欄は「参考」「要確認」「シリーズのみ」「推定」を含む記載の内数です。空欄と参考値の内訳を機種別に確認できます。</p>
+      <label>項目 <select id="field22"></select></label>
+      <label>区分 <select id="quality22"><option value="blank">空欄</option><option value="ref">参考</option></select></label>
+      <div id="review22" style="max-height:22rem;overflow:auto;overflow-wrap:anywhere"></div>
     </details>
     <details>
       <summary>料金改定と合計の保留状況</summary>
@@ -182,13 +186,13 @@
     <details id="retail"></details>
   </main>
 
-  <script src="sources.js?v=8e3167fb5f6d093d"></script>
-  <script src="updates.js?v=8e3167fb5f6d093d"></script>
-  <script src="plans.js?v=8e3167fb5f6d093d"></script>
-  <script src="devices.js?v=8e3167fb5f6d093d"></script>
-  <script src="mineo.js?v=8e3167fb5f6d093d"></script>
-  <script src="extra.js?v=8e3167fb5f6d093d"></script>
-  <script src="desk.js?v=8e3167fb5f6d093d"></script>
+  <script src="sources.js?v=85055c23a8557d31"></script>
+  <script src="updates.js?v=85055c23a8557d31"></script>
+  <script src="plans.js?v=85055c23a8557d31"></script>
+  <script src="devices.js?v=85055c23a8557d31"></script>
+  <script src="mineo.js?v=85055c23a8557d31"></script>
+  <script src="extra.js?v=85055c23a8557d31"></script>
+  <script src="desk.js?v=85055c23a8557d31"></script>
   <script>
     const $ = (s) => document.querySelector(s),
       info = atlasUpdates,
@@ -202,7 +206,7 @@
       $("#openTitle20").textContent="新規受付日の確認状況　"+plans.filter(p=>!p.open).length+"件未確認";
       $("#openCount20").textContent=all.length+"件中、開始日を収録 "+(all.length-group.length)+"件 ／ 未確認 "+group.length+"件";
       box.replaceChildren();
-      for(const p of $("#onlyOpen20").value==="pending"?group:all){
+      for(const p of $("#onlyOpen20").value==="pending"?group:$("#onlyOpen20").value==="record"?group.filter(p=>p.available20):all){
         const a=document.createElement("p"), h=document.createElement("strong");
         h.textContent=p.c+"　"+p.n;
         a.append(h,document.createElement("br"),"受付開始 "+(p.open||"未確認")+" ／ 終了 "+(p.end||"記録なし"));
@@ -288,7 +292,7 @@
       " 件を含みます。海外仕様は国内版の集計から除外しています。配信済みのOSやセキュリティ更新期限から終了時のOSは推定していません。";
     const specs = el($("#specStatus"), "table", "");
     specs.style.cssText = "width:100%;text-align:left";
-    ["項目", "記載あり", "未確認"].forEach((v, i) =>
+    ["項目", "記載", "うち参考", "空欄"].forEach((v, i) =>
       el(i ? specs.rows[0] : el(specs, "tr", ""), "th", v),
     );
     const specFields = [
@@ -313,8 +317,24 @@
     specFields.forEach((v, i) => {
       const n = phones.filter((p) => p.s[i]).length;
       const tr = el(specs, "tr", "");
-      for (const x of [v, n, phones.length - n]) el(tr, "td", String(x));
+      const refs=phones.filter(p=>/参考|要確認|シリーズのみ|推定/.test(p.s[i])).length;
+      for (const x of [v,n,refs,phones.length-n]) el(tr,"td",String(x));
+      $("#field22").add(new Option(v,String(i)));
     });
+    function review22(){
+      const k=+$("#field22").value, box=$("#review22"), empty=$("#quality22").value==="blank";
+      box.replaceChildren();
+      const results=phones.filter(p=>empty?!p.s[k]:/参考|要確認|シリーズのみ|推定/.test(p.s[k]));
+      el(box,"strong",results.length+"件");
+      for(const phone of results){
+        const item=el(box,"p",[phone.m,phone.n,phone.c,phone.model,phone.s[k]||"未確認"].filter(Boolean).join("　"));
+        const url=phone.origins?.[k]||phone.u;
+        if(url&&String(sources[url]||url).startsWith("https://"))ref(item,sources[url]||url," 出典・製品情報");
+      }
+    }
+    $("#field22").value="6";
+    $("#field22").onchange=$("#quality22").onchange=review22;
+    review22();
     const brands = new Set(plans.map((p) => p.c));
     const covered = new Set(
       pairRules.filter((r) => brands.has(r[0])).map((r) => r[0]),
