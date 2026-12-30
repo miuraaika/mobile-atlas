@@ -261,13 +261,13 @@
     <div id="rows"></div>
     <footer><button id="more">次の30件を表示</button></footer>
   </main>
-  <script src="sources.js?v=74d89a99b3e44ffc"></script>
-  <script src="updates.js?v=74d89a99b3e44ffc"></script>
-  <script src="plans.js?v=74d89a99b3e44ffc"></script>
-  <script src="devices.js?v=74d89a99b3e44ffc"></script>
-  <script src="mineo.js?v=74d89a99b3e44ffc"></script>
-  <script src="extra.js?v=74d89a99b3e44ffc"></script>
-  <script src="desk.js?v=74d89a99b3e44ffc"></script>
+  <script src="sources.js?v=3b3604bc49e91e08"></script>
+  <script src="updates.js?v=3b3604bc49e91e08"></script>
+  <script src="plans.js?v=3b3604bc49e91e08"></script>
+  <script src="devices.js?v=3b3604bc49e91e08"></script>
+  <script src="mineo.js?v=3b3604bc49e91e08"></script>
+  <script src="extra.js?v=3b3604bc49e91e08"></script>
+  <script src="desk.js?v=3b3604bc49e91e08"></script>
   <script>
     const by = (id) => document.getElementById(id),
       query = new URLSearchParams(location.search);
@@ -325,6 +325,7 @@
     for (let y = Number(atlasUpdates.lastRun.slice(0, 4)); y >= 2021; y--)
       by("year12").add(new Option(y + "年", String(y)));
     by("year12").add(new Option("年不明", "unknown"));
+    const conditions17=[["月額料金割引キャンペーン", "https://web.archive.org/web/20220426032132id_/https://mineo.jp/campaign/", "2022-02-01", "2022-05-31", "マイピタのデュアルタイプ新規契約などで、3カ月間は基本料金から月最大1,188円引き。変更元の条件も確認。"], ["マイピタ割引キャンペーン", "https://web.archive.org/web/20230405091143id_/https://mineo.jp/campaign/", "2023-02-01", "2023-05-31", "デュアルタイプを新たに契約すると月110円から。最長4カ月。"], ["カケホ割!", "https://web.archive.org/web/20230405091143id_/https://mineo.jp/campaign/", "2023-02-01", "2023-05-31", "10分定額は最長4カ月無料。時間無制限は初月無料で、翌月から最長3カ月は月550円。"], ["moto g52j 5G購入で電子マネーギフトプレゼントキャンペーン", "https://web.archive.org/web/20230405091143id_/https://mineo.jp/campaign/", "2023-04-03", "2023-05-31", "mineoで対象機種を購入すると電子マネーギフト2,000円分。"], ["マイピタまるっと990円キャンペーン", "https://web.archive.org/web/20240426073628id_/https://mineo.jp/campaign/", "2024-02-01", "2024-06-03", "マイピタの音声付き各コースが月990円。最長6カ月。"], ["パスケット110円割引キャンペーン", "https://web.archive.org/web/20240426073628id_/https://mineo.jp/campaign/", "2024-02-01", "2024-06-03", "期間中に申し込むと最長6カ月無料。"], ["マイピタ1~20GB 最大6カ月間990円キャンペーン（当時の公式掲載）", "https://web.archive.org/web/20250516010445id_/https://mineo.jp/campaign/", "2025-02-04", "2025-06-03", "1・5・10・20GBの音声付きコースが月990円。最長6カ月。"], ["マイピタ 50GB 最大6カ月間1,760円キャンペーン（当時の公式掲載）", "https://web.archive.org/web/20250516010445id_/https://mineo.jp/campaign/", "2025-03-13", "2025-06-03", "50GBの音声付きコースが月1,760円。最長6カ月。"], ["Xiaomi購入で電子マネーギフトプレゼントキャンペーン（当時の公式掲載）", "https://web.archive.org/web/20250516010445id_/https://mineo.jp/campaign/", "2025-05-09", "2025-06-30", "mineoで指定機種を購入すると電子マネーギフト2,500円分。"], ["OPPO Reno11 A/OPPO A3 5G購入で電子マネーギフトプレゼントキャンペーン（当時の公式掲載）", "https://web.archive.org/web/20250516010445id_/https://mineo.jp/campaign/", "2025-04-01", "2025-06-30", "mineoで指定機種を購入すると電子マネーギフト2,000円分。"], ["moto g64 5G購入で電子マネーギフトプレゼントキャンペーン（当時の公式掲載）", "https://web.archive.org/web/20250516010445id_/https://mineo.jp/campaign/", "2025-05-09", "2025-06-30", "mineoで指定機種を購入すると電子マネーギフト4,000円分。"], ["10分通話パック 最大6カ月間無料キャンペーン（当時の公式掲載）", "https://web.archive.org/web/20250516010445id_/https://mineo.jp/campaign/", "2025-02-04", "2025-06-03", "利用開始月から月110円引き。最長6カ月。1回10分のかけ放題とは別のサービス。"], ["2026 春のマイネオ割", "https://web.archive.org/web/20260415150002id_/https://mineo.jp/campaign/", "2026-02-03", "2026-06-03", "マイピタの音声付き契約とパケット放題3Mbpsを新規申込。最長6カ月、月660円から。"], ["10分かけ放題割引キャンペーン（当時の公式掲載）", "https://web.archive.org/web/20260415150002id_/https://mineo.jp/campaign/", "2026-02-03", "2026-06-03", "申込後の月額が最長6カ月220円。"], ["パケット放題 3Mbps割引キャンペーン", "https://web.archive.org/web/20260415150002id_/https://mineo.jp/campaign/", "2026-02-03", "2026-06-03", "申込後の月額が最長9カ月110円。対象容量を確認。"]];
     for (const [c, kind, n, label, d, u, memo, origin] of index12) {
       const range = label === "掲載期間";
       const type =
@@ -356,6 +357,10 @@
       if (range && c === "J:COM MOBILE") {
         const item = offers16.find(v => v[0] === n && v[3] === u);
         if (item) records.at(-1).text += " " + item[4];
+      }
+      if (range && c==="mineo") {
+        const found=conditions17.find(v=>v[0]===n && v[1]===u && v[2]===memo && v[3]===d);
+        if(found) records.at(-1).text+=" "+found[4];
       }
       records.at(-1).year = d.slice(0, 4);
       records.at(-1).documentDate = d;

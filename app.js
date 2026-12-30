@@ -342,7 +342,7 @@ function visible(a) {
             a.note,
             a.disc,
             a.call,
-            a.opts,
+            options14(a), services17(a,asat()),
             a.cap || rate(a).map((r) => labelGB(r[0])),
           ],
     ]);
@@ -381,6 +381,7 @@ function choose(a) {
   tab = 0;
   tier = 0;
   option = -1;
+  extrasChosen17.clear(); earlyVoice17=false;
   discounts.clear();
 }
 function render(reset = false) {
@@ -560,7 +561,19 @@ function selections(a) {
     })),
   );
 }
+let earlyVoice17=false;
+const extrasChosen17 = new Set();
+function guides17(p) {
+  if (!p.guides17) return "";
+  const ended = (p.c==="ahamo" || p.c==="楽天モバイル") && !services17(p,asat()).length;
+  return (ended ? hint("過去の変更記録です。照会日は以下の追加料金を計算しません。") : "") + hint("要確認　2026年12月30日に照合した通常月額です。過去の申込時点の提供状況や料金、対象外通話、無料期間、他の特典との併用は原典をご確認ください。") +
+    p.guides17.map(([msg,u])=>hint(esc(msg))+link(u,"オプションの根拠")).join("") +
+    (p.c==="ahamo"?link("https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/ahamo.pdf","大盛りの提供終了・移行条件"):"");
+}
 function options14(a, t = asat()) {
+  if (a.n==="5Gギガホ プレミア" && (earlyVoice17 || t<"2023-07-01"))
+    return [["5分通話無料",770],["かけ放題",1870]];
+  if (a.calls17) return a.calls17;
   if (!a.full14) return a.opts;
   const current = t >= "2023-06-01";
   return [
@@ -575,6 +588,12 @@ function total(a) {
     d = discList(a),
     sum = 0,
     fee = option === -1 ? 0 : (options14(a)?.[option]?.[1] ?? null);
+  const extras = services17(a,asat());
+  for (const i of extrasChosen17) {
+    const amount=extras[i]?.[1];
+    if (!Number.isSafeInteger(amount)||amount<0||fee===null) return [f,null,null,null];
+    fee+=amount;
+  }
   let groups = new Set();
   for (let i of discounts) {
     if (!d[i] || !Number.isSafeInteger(d[i][1]) || d[i][1] < 0)
@@ -728,6 +747,7 @@ function planView(a) {
     reference(a) ||
     needsReview(a) ||
     (closed(a) && a.keep !== true) ||
+    (a.guides17 && (option >= 0 || extrasChosen17.size)) ||
     unverified.length ||
     limited ||
     monthly == null;
@@ -850,7 +870,7 @@ function planView(a) {
   if (tab === 1) {
     let check = (kind, i, x, checked) =>
       '<label class="option"><input type="' +
-      (kind === "disc" ? "checkbox" : "radio") +
+      (kind !== "opt" ? "checkbox" : "radio") +
       '" name="' +
       kind +
       '" data-' +
@@ -871,10 +891,10 @@ function planView(a) {
       hd("calculator", "月額の内訳") +
       fact("割引前基本料", money(base)) +
       fact("選択中の割引", monthly === null ? "要確認" : "−" + money(off)) +
-      fact("通話オプション", "＋" + money(opt)) +
+      fact("オプション合計", "＋" + money(opt)) +
       '<div class="quoteCheck"><label>公式見積もりの月額（税込・円）<input type="text" inputmode="numeric" autocomplete="off" id="quoteCompare" placeholder="月額を入力" maxlength="9" ' +
       (monthly === null ? "disabled" : "") +
-      '></label><p>基本料・選択した割引・通話オプションのみ。端末代、従量料金、手数料を除いて照合してください。</p><output id="quoteResult" aria-live="polite">' +
+      '></label><p>基本料・選択した割引・オプションのみ。端末代、従量料金、手数料を除いて照合してください。</p><output id="quoteResult" aria-live="polite">' +
       esc(compareQuote(monthly, "")) +
       "</output></div>" +
       hd("check", "適用する割引") +
@@ -894,11 +914,16 @@ function planView(a) {
         )
         .join("") +
       hd("phone", "通話オプション") +
+      (a.n==="5Gギガホ プレミア" && asat()>="2023-07-01" ?
+        '<label>音声オプションの申込時期<select data-voiceperiod="1"><option value="new">2023年7月以降（未指定時の仮定）</option><option value="old" '+ (earlyVoice17?"selected":"") +'>2023年6月以前から継続</option></select></label>' : "") +
       (options14(a)
         ? [["追加なし", 0], ...options14(a)]
             .map((x, i) => check("opt", i - 1, x, option === i - 1))
             .join("")
         : "<p>選択可能なオプションは未登録です。</p>") +
+      (services17(a,asat()).length ? hd("layers-3","付加サービス（複数選択可）") +
+        services17(a,asat()).map((v,i)=>check("addon",i,v,extrasChosen17.has(i))).join("") : "") +
+      guides17(a) +
       hint(
         "併用条件は契約日（未入力なら料金照会日）で判定します。申込日が異なる場合は特典検索でご確認ください。同一グループや併用不可の割引は選択を切り替えます。UQは自宅セット割優先です。適用資格・期間は自動判定しません。原典の条件を満たす項目のみ選択してください。" +
           (a.note || ""),
@@ -919,6 +944,8 @@ function planView(a) {
         ?.map((x) => x[0] + " " + money(x[1]))
         .join(" ／ "),
     ) +
+    (services17(a,asat()).length ? fact("付加サービス",services17(a,asat()).map(([n,v])=>n+" "+money(v)).join(" ／ ")) : "") +
+    guides17(a) +
     fact("提供開始日", !a.revision && a.start ? date(a.start) : "") +
     fact("新規受付終了", a.end ? date(a.end) : "終了記録なし（要確認）") +
     (a.note ? hint(a.note) : "") +
@@ -1474,6 +1501,11 @@ $("detail").addEventListener("change", (e) => {
     }
     if (e.target.checked) discounts.add(i);
     else discounts.delete(i);
+  }
+  if ("voiceperiod" in x) earlyVoice17=e.target.value==="old";
+  if ("addon" in x) {
+    if (e.target.checked) extrasChosen17.add(+x.addon);
+    else extrasChosen17.delete(+x.addon);
   }
   if ("opt" in x) option = +x.opt;
   detail();
