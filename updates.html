@@ -5,7 +5,7 @@
     content="width=device-width,initial-scale=1"
   />
   <title>公式資料の取得履歴 | Mobile Atlas</title>
-  <link rel="stylesheet" href="style.css?v=e21b89e3a82ff923" />
+  <link rel="stylesheet" href="style.css?v=c154ea6730e9f8b3" />
   <style>
     main {
       max-width: 980px;
@@ -68,6 +68,11 @@
       font-weight: bold;
       color: #5941c8;
     }
+    #byyear24 table {width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+    #byyear24 td, #byyear24 th {padding:8px 4px;text-align:right;border-bottom:1px solid #e5e4ef}
+    #byyear24 th {background:#f5f3ff;color:#4937a2;font-size:13px}
+    #byyear24 :is(td,th):first-child {text-align:left}
+    #byyear24 label {display:block;margin-top:12px}
   </style>
   <main>
     <aside
@@ -96,6 +101,18 @@
       <p id="checks24"></p>
       <p>申込資料は、新規申込の対象期間や申込窓口を確認できた記録です。キャンペーンの開始日、既存利用者の変更受付日、保存日は新規受付開始日とは区別しています。</p>
       <p>端末の初期OSは発売当初の国内仕様です。個体ごとの出荷時や購入時のバージョンは異なる場合があります。配信履歴と最終OSは別項目です。</p>
+    </details>
+    <details id="byyear24">
+      <summary>ブランド別に過去5年の収録状況を見る</summary>
+      <label>ブランド <select id="brand24"><option value="">すべて</option></select></label>
+      <p id="spanStats24" aria-live="polite"></p>
+      <table>
+        <thead><tr><th>年</th><th>料金・容量の<br>適用開始</th><th>期間確認済みの<br>施策資料</th></tr></thead>
+        <tbody id="spanRows24"></tbody>
+      </table>
+      <p>2021年12月30日〜2026年12月30日。料金・容量はその年に適用が始まった収録版の件数で、前年から継続中の料金は含みません。施策は期間がその年に重なる資料の件数です。複数年の施策や同じ特典の申込・購入期間は重複します。</p>
+      <p class="warn">0件の年も、未収録や日付不明のプラン・特典があり得ます。</p>
+      <a id="toCampaign24" href="campaigns.html">このブランドの特典資料を探す ↗</a>
     </details>
     <details id="intake">
       <summary id="openTitle20">プランの受付期間</summary>
@@ -194,18 +211,43 @@
     <details id="retail"></details>
   </main>
 
-  <script src="sources.js?v=e21b89e3a82ff923"></script>
-  <script src="updates.js?v=e21b89e3a82ff923"></script>
-  <script src="plans.js?v=e21b89e3a82ff923"></script>
-  <script src="devices.js?v=e21b89e3a82ff923"></script>
-  <script src="mineo.js?v=e21b89e3a82ff923"></script>
-  <script src="extra.js?v=e21b89e3a82ff923"></script>
-  <script src="desk.js?v=e21b89e3a82ff923"></script>
+  <script src="sources.js?v=c154ea6730e9f8b3"></script>
+  <script src="updates.js?v=c154ea6730e9f8b3"></script>
+  <script src="plans.js?v=c154ea6730e9f8b3"></script>
+  <script src="devices.js?v=c154ea6730e9f8b3"></script>
+  <script src="mineo.js?v=c154ea6730e9f8b3"></script>
+  <script src="extra.js?v=c154ea6730e9f8b3"></script>
+  <script src="desk.js?v=c154ea6730e9f8b3"></script>
   <script>
     const $ = (s) => document.querySelector(s),
       info = atlasUpdates,
       labels = new Map();
     for (const c of new Set(plans.map(p=>p.c))) $("#openBrand20").add(new Option(c,c));
+    function span24(){
+      const brand=$("#brand24").value;
+      const pp=plans.filter(p=>!brand || p.c===brand);
+      const records=index12.filter(r=>r[1]==="施策" && (!brand || r[0]===brand));
+      const dated=records.filter(r=>r[3]==="掲載期間" && r[6] && r[4]);
+      const fees=pp.flatMap(p=>p.versions.map(v=>v[0]));
+      $("#spanStats24").textContent="容量別 "+pp.length+"件のうち、受付初日が未確認 "+pp.filter(p=>!p.open).length+"件。料金・容量の記録 "+fees.length+"件。施策資料 "+records.length+"件のうち、両端の日付あり "+dated.length+"件。";
+      const tbody=$("#spanRows24");
+      tbody.replaceChildren();
+      for(let year=2026;year>=2021;year--){
+        const start=year===2021?"2021-12-30":year+"-01-01",end=year===2026?"2026-12-30":year+"-12-31";
+        const days=fees.filter(day=>day && start<=day && day<=end).length;
+        const count=dated.filter(r=>r[6]<=end && r[4]>=start).length;
+        const tr=tbody.insertRow();
+        for(const value of [year,days,count]){
+          const td=tr.insertCell();
+          td.textContent=String(value);
+          if(value===0)td.className="warn";
+        }
+      }
+      $("#toCampaign24").href="campaigns.html"+(brand?"?brand="+encodeURIComponent(brand):"");
+    }
+    for(const c of new Set(plans.map(p=>p.c)))$("#brand24").add(new Option(c,c));
+    $("#brand24").onchange=span24;
+    span24();
     function openAudit20(){
       const norm21=s=>s.normalize("NFKC").replace(/\s/g,"").toLowerCase();
       const q=norm21($("#openQuery21").value);

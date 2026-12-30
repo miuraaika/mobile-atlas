@@ -227,10 +227,12 @@ function rate(a, t = asat()) {
   return v ? v[1] : [];
 }
 function displayName(a) {
+  if(a.voiceJP24==="new")return "合理的 "+labelGB(rate(a)[0]?.[0])+"プラン";
   if(a.lite23)return "NEOプランLite（当初20GB・後に35GB）";
   return a.changingName ? a.n.replace(/\d+GB$/, labelGB(rate(a)[0]?.[0])) : a.n;
 }
 function closed(a, t = asat()) {
+  if(a.voiceJP24==="old")return t>a.until;
   return !!a.legacy13 || !!a.legacy12 || (!!a.end && a.end < t);
 }
 function needsReview(a, t = asat()) {
@@ -279,6 +281,7 @@ function offerMatch(o) {
 }
 function intake20(a,contract){
   if(!contract)return true;
+  // 旧プランの提供初日は受付日の下限にしない。
   if(a.oldEdition22 && contract>a.until)return false;
   const first=a.open || ((!a.revision || a.newEdition) ? a.start : "");
   return !(first && contract<first) && !closed(a,contract);
@@ -318,7 +321,7 @@ function visible(a) {
     if (
       (c && a.c !== c) ||
       t > asOf ||
-      (a.oldEdition22 && t>a.until) ||
+      ((a.oldEdition22 || a.voiceJP24==="old") && t>a.until) ||
       (a.earliest && t < a.earliest) ||
       contract > t ||
       !intake20(a,contract) ||
@@ -345,6 +348,7 @@ function visible(a) {
       brand,
       aliases[brand],
       displayName(a),
+      a.voiceJP24==="new" ? "合理的20GBプラン 合理的30GBプラン 合理的50GBプラン" : "",
       a.n==="新コース 音声 500MB" ? "0.5GB 500MB" : "",
       a.n.includes("eximo") ? "エクシモ" : "",
       a.n.includes("irumo") ? "イルモ" : "",
@@ -394,7 +398,7 @@ function choose(a) {
   tab = 0;
   tier = 0;
   option = -1;
-  extrasChosen17.clear(); ymJoined24=""; ymConfirmed24=false; confirmed18=false; earlyVoice17=false;
+  extraGB24=0; extrasChosen17.clear(); ymJoined24=""; ymConfirmed24=false; confirmed18=false; earlyVoice17=false;
   discounts.clear();
 }
 function render(reset = false) {
@@ -581,6 +585,31 @@ function selections(a) {
 }
 let earlyVoice17=false;
 const extrasChosen17 = new Set();
+let extraGB24=0;
+function dataRate24(p,t=asat()){
+  if(!p.voiceJP24)return null;
+  const gb=rate(p,t)[0]?.[0];
+  if(p.voiceJP24==="simple" && gb===1)return [220,99];
+  if(p.voiceJP24==="minna"){
+    if(gb===10)return [220,20];
+    if(gb===20)return [220,30];
+  }
+  if(p.voiceJP24==="old" && gb===20 && t<=p.until)
+    return [t<"2023-05-12"?275:220,10];
+  if(p.voiceJP24==="new"){
+    if(gb===30)return [220,20];
+    if(gb===50)return [220,50];
+  }
+  return null;
+}
+function dataField24(p){
+  const data=dataRate24(p);
+  if(!data)return "";
+  const [unit,max]=data;
+  return '<label>課金対象の追加データ（基本容量を超えた分）<select data-jpgb="1">'+
+    Array.from({length:max+1},(_,i)=>'<option value="'+i+'" '+(i===extraGB24?'selected':'')+'>'+i+' GB　＋'+money(i*unit)+'</option>').join("")+
+    '</select></label>'+hint("追加1GBごとに"+money(unit)+"。契約の上限値や総使用量ではなく、実際の課金単位を選択してください。適用月と上限は契約内容をご確認ください。");
+}
 let ymJoined24="",ymConfirmed24=false;
 function ymBenefit24(plan,joined,confirmed,day){
   if(!plan.ym24 || !confirmed || !/^\d{4}-\d{2}-\d{2}$/.test(joined) || joined<"2019-11-29" || joined>day)return "";
@@ -617,6 +646,8 @@ function guides17(p) {
     (p.c==="ahamo"?hint("大盛りの試算対象は2022年6月9日から2026年11月30日まで。")+link("https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/ahamo.pdf","大盛りの提供終了・移行条件"):"");
 }
 function options14(a, t = asat()) {
+  if(a.voiceJP24==="old")
+    return a.calls17.filter((x,i)=>i===0 || (i===1 ? t>="2023-05-12" : t>="2021-12-27"));
   if(a.nu23 && a.calls17){
     const d=val("contract");
     return a.calls17.filter(([name,fee])=>{
@@ -667,6 +698,11 @@ function total(a) {
     d = discList(a),
     sum = 0,
     fee = option === -1 ? 0 : (options14(a)?.[option]?.[1] ?? null);
+  const data=dataRate24(a);
+  if(data && extraGB24){
+    if(fee===null || !Number.isInteger(extraGB24) || extraGB24<0 || extraGB24>data[1])return [f,null,null,null];
+    fee+=data[0]*extraGB24;
+  }
   const extras = optionFees24(a);
   for (const i of extrasChosen17) {
     const amount=extras[i]?.[1];
@@ -822,7 +858,7 @@ function planView(a) {
     (r) => !["条件付き可", "可"].includes(r.state),
   );
   const webChosen = a.web21 && [...discounts].some(i=>d[i]?.[0].startsWith("WEB得"));
-  const limited = (a.ym24 && extrasChosen17.size && ymBenefit24(a,ymJoined24,ymConfirmed24,asat())) || (a.senior22 && option>=a.opts.length) || (a.c==="LINEMO" && option>=a.opts?.length) || webChosen || a.noYear || [...discounts].some((i) => d[i]?.[4]);
+  const limited = (extraGB24>0 && !!dataRate24(a)) || (a.ym24 && extrasChosen17.size && ymBenefit24(a,ymJoined24,ymConfirmed24,asat())) || (a.senior22 && option>=a.opts.length) || (a.c==="LINEMO" && option>=a.opts?.length) || webChosen || a.noYear || [...discounts].some((i) => d[i]?.[4]);
   const caution =
     reference(a) ||
     needsReview(a) ||
@@ -834,6 +870,12 @@ function planView(a) {
   let p =
     (a.shared24 ? hint("子回線単体の追加額です。親回線の月額が別途必要です。"):"") +
     (a.trace24 && val("contract") ? hint("受付初日は要確認。"+date(a.trace24[0])+"　"+a.trace24[1]):"") +
+    (a.voiceJP24==="old" ? hint("個人向け通常月の試算です。月70分無料を標準とし、定額の申込日と適用開始月は原典で確認してください。2023年11月27日に30GBへ自動移行。"):"") +
+    (a.voiceJP24==="new" ? hint("旧20GBは2023年11月27日に30GBへ、2024年9月30日に50GBへ自動移行。切替月は適用日の使用量と上限設定を確認してください。"):"") +
+    (a.voiceJP24==="minna" && asat()<"2023-04-28" ? hint("6GB時代の超過分は1GBあたり275円です。当時の追加上限は要確認。超過分は試算に含みません。"):"") +
+    (a.voiceJP24==="minna" && asat()>="2023-04-28" && asat()<="2023-05-01" ? hint("要確認　4月28日〜5月1日が課金日で、6GB選択後またはプラン変更後に上限を変えていなかった一部の回線では、10GBへの上限変更に遅れがありました。5月1日に解消。")+link("https://www.nihontsushin.com/info/info_apologyNoapply_202305.html","上限変更に関するお知らせ"):"") +
+    (a.voiceJP24==="old" && asat()>="2023-11-20" ? hint("要確認　11月20日から同月27日の切替前までの新規申込は上限設定が30GBのみです。初回基本料は11月28日以降のため、初回の試算には照会日を11月28日以降に指定してください。表示は従前の契約を継続した通常月です。"):"") +
+    (a.voiceJP24 && ["old","new"].includes(a.voiceJP24) && val("contract") ? hint("提供開始の記録は2020年12月10日（当初16GB）。新規受付の初日は未確認です。"):"") +
     ymMessage24(a) +
     picker +
     price(
@@ -993,10 +1035,11 @@ function planView(a) {
       hd("calculator", "月額の内訳") +
       fact("割引前基本料", money(base)) +
       fact("選択中の割引", monthly === null ? "要確認" : "−" + money(off)) +
-      fact("オプション合計", "＋" + money(opt)) +
+      fact(dataRate24(a)?"オプションと追加データの合計":"オプション合計", "＋" + money(opt)) +
+      dataField24(a) +
       '<div class="quoteCheck"><label>公式見積もりの月額（税込・円）<input type="text" inputmode="numeric" autocomplete="off" id="quoteCompare" placeholder="月額を入力" maxlength="9" ' +
       (monthly === null ? "disabled" : "") +
-      '></label><p>基本料・選択した割引・オプションのみ。端末代、従量料金、手数料を除いて照合してください。</p><output id="quoteResult" aria-live="polite">' +
+      '></label><p>'+(dataRate24(a)?"選択した追加データ料金を含めて照合してください。端末代・従量通話・手数料は対象外です。":"基本料・選択した割引・オプションのみ。端末代、従量料金、手数料を除いて照合してください。")+'</p><output id="quoteResult" aria-live="polite">' +
       esc(compareQuote(monthly, "")) +
       "</output></div>" +
       hd("check", "適用する割引") +
@@ -1616,6 +1659,7 @@ $("detail").addEventListener("change", (e) => {
   if ("confirm18" in x) confirmed18=e.target.checked;
   if ("opt" in x || "voiceperiod" in x) confirmed18=false;
   if ("voiceperiod" in x) earlyVoice17=e.target.value==="old";
+  if("jpgb"in x)extraGB24=Number(e.target.value);
   if("ymday"in x){ymJoined24=e.target.value;ymConfirmed24=false;}
   if("ymok"in x)ymConfirmed24=e.target.checked;
   if ("addon" in x) {
