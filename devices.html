@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>端末検索 | Mobile Atlas</title>
+  <link rel="stylesheet" href="style.css?v=6adf54c85c6166c1" />
+  <header>
+    <div class="wrap head">
+      <a class="brand" href="index.html"
+        ><svg width="37" height="37" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="12" fill="#6149e4" />
+          <path
+            d="M9 28v-9m7 9V13m8 15V9m7 19V16"
+            stroke="white"
+            stroke-width="4"
+            stroke-linecap="round"
+          /></svg
+        >Mobile Atlas</a
+      >
+      <nav>
+        <a href="index.html" id="plans"><i data-i="layers-3"></i>プラン検索</a
+        ><a href="devices.html" id="devices"
+          ><i data-i="smartphone"></i>端末検索</a
+        >
+      </nav>
+      <div class="tools">
+        <button id="saved">
+          <i data-i="bookmark"></i><span>保存済み</span><b></b></button
+        ><button id="about" aria-label="収録範囲と使い方">
+          <i data-i="circle-help"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <aside style="font: 13px/1.7 system-ui; padding: 10px 14px; border-radius: 10px; background: #fff4dc; color: #624311; margin: 12px 0">手動更新版　2026年12月30日調査分まで。資料ごとに確認日は異なります。申込前に原典で適用条件をご確認ください。</aside>
+    <section class="intro">
+      <div>
+        <div class="kicker" id="kicker"></div>
+        <h1></h1>
+        <button id="coverage"></button>
+        <a href="campaigns.html" style="font-size:12px;color:#5845cb;margin-left:10px">特典検索 ↗</a><a href="updates.html" style="font-size:12px;color:#5845cb;margin-left:12px">更新履歴 ↗</a>
+      </div>
+      <div id="art" aria-hidden="true"></div>
+    </section>
+    <section class="filters">
+      <label class="query"
+        ><i data-i="search"></i
+        ><input id="q" aria-label="キーワード" type="search" autocomplete="off"
+      /></label>
+      <label
+        ><i data-i="radio"></i
+        ><select id="carrier" aria-label="キャリア"></select
+      ></label>
+      <label id="datelabel"
+        ><i data-i="calendar-days"></i><span>契約日</span
+        ><input id="contract" type="date" aria-label="契約日"
+      /></label>
+      <button id="more"><i data-i="sliders-horizontal"></i>詳細条件</button>
+    </section>
+    <div id="extra" hidden></div>
+    <div class="layout">
+      <section class="left">
+        <div class="bar">
+          <h2>検索結果 <strong id="count" aria-live="polite"></strong></h2>
+          <label
+            ><i data-i="arrow-down-up"></i
+            ><select id="sort" aria-label="並び順"></select
+          ></label>
+        </div>
+        <div id="results"></div>
+      </section>
+      <section id="detail"></section>
+    </div>
+    <footer>
+      Mobile Atlas　
+      /　公式資料の一部を収録した検証版です。接客時は原典で最新の条件をご確認ください。
+    </footer>
+  </main>
+  <dialog id="help">
+    <button class="close" aria-label="閉じる"><i data-i="x"></i></button>
+    <div id="explain"></div>
+  </dialog>
+  <script src="icons.js?v=6adf54c85c6166c1"></script>
+  <script src="sources.js?v=6adf54c85c6166c1"></script>
+  <script src="updates.js?v=6adf54c85c6166c1"></script>
+  <script src="plans.js?v=6adf54c85c6166c1"></script>
+  <script src="devices.js?v=6adf54c85c6166c1"></script>
+  <script src="mineo.js?v=6adf54c85c6166c1"></script>
+  <script src="extra.js?v=6adf54c85c6166c1"></script>
+  <script src="desk.js?v=6adf54c85c6166c1"></script>
+  <script src="app.js?v=6adf54c85c6166c1"></script>
+</html>

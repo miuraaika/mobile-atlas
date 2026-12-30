@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>特典・条件書検索 | Mobile Atlas</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f7fc;
+      color: #1e243d;
+      font:
+        15px/1.75 -apple-system,
+        BlinkMacSystemFont,
+        "Hiragino Sans",
+        sans-serif;
+    }
+    main,
+    nav {
+      max-width: 1090px;
+      margin: auto;
+      padding: 0 24px;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid #e5e5ef;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      min-height: 72px;
+      flex-wrap: wrap;
+    }
+    a {
+      color: #5642be;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    nav a:first-child {
+      margin-right: auto;
+      font-size: 20px;
+      letter-spacing: -0.7px;
+    }
+    h1 {
+      font-size: clamp(24px, 4vw, 34px);
+      margin: 32px 0 0;
+    }
+    p {
+      margin: 0.4em 0;
+      color: #545c72;
+    }
+    section,
+    article {
+      background: white;
+      border: 1px solid #e3e5f3;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    section {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 14px;
+    }
+    input,
+    select,
+    button {
+      font: inherit;
+      min-width: 0;
+      color: inherit;
+      background: white;
+      border: 1px solid #d6d9e6;
+      border-radius: 9px;
+      padding: 10px;
+      width: 100%;
+    }
+    label {
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    input,
+    select {
+      margin-top: 5px;
+      font-weight: 400;
+      font-size: 15px;
+    }
+    button {
+      cursor: pointer;
+      color: #5740c8;
+      width: auto;
+      padding: 7px 15px;
+    }
+    button:hover {
+      background: #eeebff;
+    }
+    article {
+      margin-bottom: 12px;
+      overflow-wrap: anywhere;
+    }
+    article b {
+      font-size: 13px;
+      color: #523fc3;
+      background: #f0edff;
+      border-radius: 6px;
+      padding: 4px 10px;
+    }
+    span {
+      color: #62697f;
+      font-size: 13px;
+      margin-left: 12px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 8px 0;
+    }
+    aside {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 20px 0;
+    }
+    small {
+      display: block;
+      color: #88521f;
+      margin: 7px 0;
+    }
+    footer {
+      text-align: center;
+      padding: 10px 0 44px;
+    }
+    #more[hidden] {
+      display: none;
+    }
+    article a {
+      margin-right: 20px;
+    }
+    @media (max-width: 780px) {
+      section {
+        grid-template-columns: 1fr 1fr;
+      }
+      nav {
+        gap: 12px;
+        font-size: 13px;
+        padding: 10px 18px;
+      }
+      nav a:first-child {
+        width: 100%;
+      }
+      main {
+        padding: 0 14px;
+      }
+    }
+    @media (max-width: 420px) {
+      section {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <a href="index.html">Mobile Atlas</a><a href="index.html">プラン検索</a
+      ><a href="devices.html">端末検索</a><a href="updates.html">更新履歴 ↗</a>
+    </nav>
+  </header>
+  <main>
+    <aside
+      style="
+        font: 13px/1.7 system-ui;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: #fff4dc;
+        color: #624311;
+        margin: 12px 0;
+      "
+    >
+      手動更新版　2026年12月30日調査分まで。資料ごとに確認日は異なります。申込前に原典で適用条件をご確認ください。
+    </aside>
+    <h1>特典・条件書検索</h1>
+    <p>
+      資料の年は掲載された終了日・告知日・保存日、その他の資料は開始日の年です。申込日検索では開始日と終了日が揃う資料だけを表示します。表示は参考資料です。対象回線、受付時刻、併用可否は原典で確認してください。
+    </p>
+    <details style="margin: 20px 0">
+      <summary style="cursor: pointer; color: #5740c8; font-weight: 700">
+        特典・契約条件を2つ選んで併用を確認
+      </summary>
+      <p>
+        割引同士のほか、通話オプションや支払方法との関係を照合します。判定基準日には申込日を指定してください。現行資料のみの場合は、資料照合日以外の判定を保留します。
+      </p>
+      <section id="pairForm">
+        <label>ブランド<select id="pairBrand"></select></label>
+        <label>特典・条件 1<select id="left"></select></label>
+        <label>特典・条件 2<select id="right"></select></label>
+        <label
+          >対象プラン・契約条件<select id="scopePlan">
+            <option value="">未指定</option>
+            <option>シンプル3</option>
+          </select></label
+        ><label>判定基準日（申込日）<input type="date" id="when" /></label>
+      </section>
+      <p id="pairLimit" hidden>
+        このブランドでは、独立した割引同士の併用は未確認です。下の結果は選んだ契約条件や特典に限ります。試算に含める場合は各特典の適用条件を確認してください。
+      </p>
+      <div id="decision" aria-live="polite"></div>
+    </details>
+    <section>
+      <label
+        >名称・条件<input type="search" id="q" placeholder="例　親子割　併用"
+      /></label>
+      <label
+        >ブランド<select id="company">
+          <option value="">すべて</option>
+        </select></label
+      >
+      <label
+        >資料の年<select id="year12">
+          <option value="">すべての年</option>
+        </select></label
+      >
+      <label>申込日<input type="date" id="day" /></label>
+      <label
+        >資料<select id="kind">
+          <option value="">すべて</option>
+          <option>料金・施策の発表履歴</option>
+          <option>ドコモ報道発表</option>
+          <option>旧プラン・割引一覧</option>
+          <option>施策・料金の公式一覧</option>
+          <option>終了施策（日付未確認）</option>
+          <option>Wayback保存資料</option>
+          <option>条件要約</option>
+          <option>公式一覧</option>
+          <option>提供条件書</option>
+          <option>返却制度</option>
+          <option>併用条件</option>
+          <option>過去の取得版</option>
+          <option>保存版の施策</option>
+          <option>公式掲載期間</option>
+          <option>特典候補</option>
+          <option>料金候補</option>
+          <option>製品候補</option>
+          <option>併用候補</option>
+          <option>返却候補</option>
+          <option>更新保証候補</option>
+          <option>機種別更新予定</option>
+        </select></label
+      >
+    </section>
+    <p id="help"></p>
+    <aside>
+      <strong id="count" aria-live="polite"></strong
+      ><button id="reset">条件をクリア</button>
+    </aside>
+    <div id="rows"></div>
+    <footer><button id="more">次の30件を表示</button></footer>
+  </main>
+  <script src="sources.js?v=6adf54c85c6166c1"></script>
+  <script src="updates.js?v=6adf54c85c6166c1"></script>
+  <script src="plans.js?v=6adf54c85c6166c1"></script>
+  <script src="devices.js?v=6adf54c85c6166c1"></script>
+  <script src="mineo.js?v=6adf54c85c6166c1"></script>
+  <script src="extra.js?v=6adf54c85c6166c1"></script>
+  <script src="desk.js?v=6adf54c85c6166c1"></script>
+  <script>
+    const by = (id) => document.getElementById(id),
+      query = new URLSearchParams(location.search);
+    const records = [];
+    function add(type, brand, name, start, end, u, text, origin = u) {
+      if (![origin, u].every((x) => /^https:\/\//.test(x))) return;
+      const status = atlasUpdates.sources[u];
+      const flag =
+        atlasUpdates.issues[origin] || atlasUpdates.sources[origin]?.[1]
+          ? "更新保留。前回の記録です。"
+          : !status || status[1] || atlasUpdates.redirected?.includes(u)
+            ? "詳細資料を再確認できません。掲載元を参照してください。"
+            : status[2] > 1
+              ? "本文変更あり。内容を再確認してください。"
+              : "";
+      records.push({ type, brand, name, start, end, u, text, origin, flag });
+    }
+    for (const [
+      c,
+      type,
+      n,
+      start,
+      end,
+      k,
+      desc,
+    ] of atlasUpdates.announcements10 || []) {
+      const [u, ok] = atlasUpdates.signedTerms[k] || [];
+      if (!u) continue;
+      const valid =
+        ok && !sourceFailed(u) && !atlasUpdates.redirected?.includes(u);
+      add(
+        "料金・施策の発表履歴",
+        c,
+        type + " ／ " + n,
+        valid ? start : "",
+        valid ? end : "",
+        u,
+        valid
+          ? desc + (end ? "" : " 終了日・現在の適用は未確認。")
+          : "原典に変更あり。再確認まで表示を保留します。",
+      );
+    }
+    for (const [u, date, title, index] of atlasUpdates.press11 || [])
+      add(
+        "ドコモ報道発表",
+        "docomo",
+        title,
+        "",
+        "",
+        u,
+        "発表日 " + date + "。提供開始日・適用条件は本文を確認してください。",
+        index,
+      );
+
+    for (let y = Number(atlasUpdates.lastRun.slice(0, 4)); y >= 2021; y--)
+      by("year12").add(new Option(y + "年", String(y)));
+    by("year12").add(new Option("年不明", "unknown"));
+    for (const [c, kind, n, label, d, u, memo, origin] of index12) {
+      const range = label === "掲載期間";
+      const type =
+        label === "終了一覧" && !d
+          ? "終了施策（日付未確認）"
+          : kind === "割引" ||
+              kind === "旧プラン・サービス" ||
+              (!d && kind === "料金・サービス")
+            ? "旧プラン・割引一覧"
+            : "施策・料金の公式一覧";
+      add(
+        type,
+        c,
+        n,
+        range ? memo : "",
+        range ? d : "",
+        u,
+        kind +
+          " ／ " +
+          label +
+          " " +
+          (range ? memo + " 〜 " + d : d) +
+          " " +
+          (range
+            ? "申込・利用期間と時刻は原文で確認。"
+            : memo + "　日付は申込可能期間を示しません。"),
+        origin,
+      );
+      records.at(-1).year = d.slice(0, 4);
+      records.at(-1).documentDate = d;
+      if (label === "保存日（UTC）")
+        records.at(-1).text =
+          kind +
+          " ／ " +
+          label +
+          " " +
+          d +
+          " " +
+          memo +
+          " 保存日から適用開始日を推定できません。";
+      if (u.startsWith("https://web.archive.org/"))
+        records.at(-1).flag =
+          "当時の保存資料。受付時刻・掲載後の変更・現在の適用は未確認です。";
+    }
+    for (const [c, kind, n, label, d, u, memo, origin, when] of prior12)
+      add(
+        "過去の取得版",
+        c,
+        n,
+        "",
+        "",
+        u,
+        when + " 時点の記録。現行資料とは照合できません。" + label + " " + d,
+        origin,
+      );
+    for (const [c, ts, u, archive, hash, note] of [
+      ...wayback12,
+      ...wayback15,
+      ...wayback14,
+      ...wayback13.filter((r) => !wayback12.some((v) => v[3] === r[3])),
+    ]) {
+      add(
+        "Wayback保存資料",
+        c,
+        "保存日 " +
+          ts.slice(0, 4) +
+          "-" +
+          ts.slice(4, 6) +
+          "-" +
+          ts.slice(6, 8) +
+          "（UTC）",
+        "",
+        "",
+        archive,
+        note + " 保存日と料金適用日は異なります。",
+        u,
+      );
+      records.at(-1).year = ts.slice(0, 4);
+      records.at(-1).flag = "保存版。現在の契約可否は未確認です。";
+    }
+    for (const [c, t, k, n] of priorReturns) {
+      const [url, ok] = atlasUpdates.signedTerms[k];
+      add(
+        "返却制度",
+        c,
+        t,
+        "",
+        "",
+        url,
+        ok ? n : "原典変更・取得不可のため再確認が必要です。",
+      );
+    }
+    for (const [c, t, a, b, url, proof] of atlasUpdates.pastPrograms)
+      add(
+        "保存版の施策",
+        c,
+        t.split("│")[0],
+        a,
+        b,
+        url,
+        "公式ページに掲載された期間。申込期間・対象期間の区別は原典で確認。Common Crawl 保存日時（UTC） " +
+          proof.timestamp +
+          "。保存位置は past-programs.csv に収録。",
+      );
+    const verifiedWindows = new Set(
+      Object.values(atlasUpdates.onSite || {}).flatMap((x) => x.campaigns),
+    );
+    for (const [url, history] of Object.entries(atlasUpdates.periods || {})) {
+      for (const [day, c, t, a, b] of history) {
+        if (
+          indexedPrograms.some((r) => r[4] === url && r[2] === a && r[3] === b)
+        )
+          continue;
+        const current =
+          history.at(-1)[0] === day &&
+          history.at(-1)[3] === a &&
+          history.at(-1)[4] === b &&
+          history.at(-1)[2] === t &&
+          verifiedWindows.has(url) &&
+          !sourceFailed(url);
+        add(
+          current ? "公式掲載期間" : "過去の取得版",
+          c,
+          t,
+          current ? a : "",
+          current ? b : "",
+          url,
+          (current
+            ? "期間の自動抽出結果は未審査です。申込・開通・対象期間は原典で照合。"
+            : "再照合できない旧記録です。旧抽出期間 " +
+              a +
+              " 〜 " +
+              b +
+              " は申込日の検索対象外です。") +
+            " 記録日 " +
+            day,
+        );
+      }
+    }
+    for (const [c, name, model, end, os, future] of atlasUpdates.sharpPolicy ||
+      [])
+      add(
+        "機種別更新予定",
+        "SHARP",
+        c + "　" + name + "　" + model,
+        "",
+        "",
+        atlasUpdates.sharpURL,
+        "セキュリティパッチのサポート終了予定は" +
+          end +
+          "。発売時は" +
+          os +
+          "。" +
+          (future ? "更新予定は" + future + "。" : "") +
+          "最終OSは未確認。",
+      );
+    for (const [brand, links] of Object.entries(atlasUpdates.watch)) {
+      const seen = new Set();
+      for (const origin of links) {
+        const current = atlasUpdates.bulletins[origin]?.at(-1);
+        if (!current) continue;
+        for (const [kind, name, a, b, url] of current[2]) {
+          const id = JSON.stringify([kind, name, url, a, b]);
+          if (seen.has(id)) continue;
+          seen.add(id);
+          add(
+            kind + "候補",
+            brand,
+            name,
+            a,
+            b,
+            url,
+            "監視先の掲載候補。対象ブランド・機種・金額は未審査。見積もりには使えません。記録日 " +
+              current[0],
+            origin,
+          );
+        }
+      }
+    }
+    for (const [c, t, a, b, key, n] of promos)
+      add("条件要約", c, t, a, b, evidence[key] || key, n);
+    for (const [c, [t, key, n]] of Object.entries(returnTerms))
+      add(
+        "返却制度",
+        c,
+        t,
+        "",
+        "",
+        evidence[key],
+        atlasUpdates.signedTerms[key]?.[1]
+          ? n
+          : "原典が変更または未取得のため要照合",
+      );
+    for (const [c, [key, n]] of Object.entries(combo))
+      add(
+        "併用条件",
+        c,
+        "割引の優先順位・併用",
+        "",
+        "",
+        evidence[key],
+        atlasUpdates.signedTerms[key]?.[1]
+          ? n
+          : "原典が変更または未取得のため要照合",
+      );
+    for (const [c, t, a, b, u, v] of indexedPrograms)
+      add(
+        "公式一覧",
+        c,
+        t,
+        a,
+        b,
+        u,
+        "一覧から自動収集。金額・対象条件は未判定です。",
+        v,
+      );
+    for (const [c, t, a, b, u, v, topics] of Object.values(
+      atlasUpdates.ruleDocs || {},
+    ).flat())
+      add(
+        "提供条件書",
+        c,
+        t,
+        a,
+        b,
+        u,
+        topics.length
+          ? "原文の検索語　" + topics.join("・")
+          : "適用条件は原文を確認してください。",
+        v,
+      );
+    for (const [key, day, rows] of [
+      ...(atlasUpdates.programHistory || []),
+      ...(atlasUpdates.ruleHistory || []),
+    ])
+      for (const [c, t, a, b, u, v] of rows)
+        add(
+          "過去の取得版",
+          c,
+          t,
+          a,
+          b,
+          u,
+          day + " 更新前の記録。リンク先は差し替え済みの場合があります。",
+          v,
+        );
+    for (const c of [
+      ...new Set([
+        ...plans.map((p) => p.c),
+        ...Object.keys(atlasUpdates.watch),
+        ...records.map((r) => r.brand),
+      ]),
+    ].sort())
+      by("company").add(new Option(c, c));
+    by("company").value = query.get("brand") || "";
+    by("day").value = query.get("day") || "";
+    const normalize = (s) => s.normalize("NFKC").toLowerCase();
+    function put(parent, tag, text) {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      parent.append(el);
+      return el;
+    }
+    let hits = [],
+      limit = 0;
+    function render() {
+      for (const r of hits.slice(limit, limit + 30)) {
+        const box = put(by("rows"), "article", "");
+        put(box, "b", r.brand);
+        put(box, "span", r.type);
+        put(box, "h2", r.name);
+        put(
+          box,
+          "strong",
+          !r.start && !r.end
+            ? "申込期間は原典を確認"
+            : (r.start || "開始未確認") + " ～ " + (r.end || "終了未確認"),
+        );
+        put(box, "p", r.text);
+        if (r.flag) put(box, "small", r.flag);
+        for (const u of new Set([r.u, r.origin])) {
+          const a = put(
+            box,
+            "a",
+            (r.type === "Wayback保存資料" ||
+            u.startsWith("https://web.archive.org/")
+              ? u === r.u
+                ? "保存版"
+                : "公式サイト"
+              : u === r.origin && u !== r.u
+                ? "掲載元"
+                : "公式資料") + " ↗",
+          );
+          a.href = u;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+      }
+      limit += 30;
+      by("more").hidden = limit >= hits.length;
+    }
+    const richer15 = new Set(press15.map((r) => r[5]));
+    function refresh() {
+      const words = normalize(by("q").value).trim().split(/\s+/),
+        day = by("day").value;
+      const chosen = records.filter(
+        (r) =>
+          (!by("year12").value ||
+            (r.start &&
+              r.end &&
+              r.start.slice(0, 4) <= by("year12").value &&
+              by("year12").value <= r.end.slice(0, 4)) ||
+            (r.year ||
+              r.start?.slice(0, 4) ||
+              r.end?.slice(0, 4) ||
+              r.text.match(/発表日 (\d{4})/)?.[1] ||
+              "unknown") === by("year12").value) &&
+          (!by("company").value || r.brand === by("company").value) &&
+          (by("kind").value
+            ? r.type === by("kind").value
+            : !(r.type === "ドコモ報道発表" && richer15.has(r.u)) &&
+              r.type !== "過去の取得版" &&
+              !r.type.endsWith("候補")) &&
+          words.every((w) =>
+            normalize([r.brand, r.name, r.text].join(" ")).includes(w),
+          ),
+      );
+      hits = chosen
+        .filter(
+          (r) => !day || (r.start && r.end && r.start <= day && day <= r.end),
+        )
+        .sort((a, b) =>
+          (b.start || b.documentDate || "").localeCompare(
+            a.start || a.documentDate || "",
+          ),
+        );
+      by("help").textContent = day
+        ? "開始・終了の両日が判明したものだけを表示。期間未確認の" +
+          chosen.filter((r) => !r.start || !r.end).length +
+          "件は日付を消すと確認できます。"
+        : "自動収集した未審査の情報は「資料」で各候補を選んでください。掲載件数には同じ施策の条件書と要約が含まれます。終了未確認の施策は受付中とは限りません。";
+      by("count").textContent = hits.length + " 件の資料";
+      by("rows").replaceChildren();
+      limit = 0;
+      render();
+      if (!hits.length)
+        put(
+          by("rows"),
+          "p",
+          "該当資料は未収録です。特典の有無は公式窓口でご確認ください。",
+        );
+    }
+    const pairBrand = by("pairBrand");
+    for (const c of new Set(plans.map((a) => a.c)))
+      pairBrand.add(new Option(c, c));
+    pairBrand.value = [...pairBrand.options].some(
+      (o) => o.value === by("company").value,
+    )
+      ? by("company").value
+      : uq;
+    by("when").value = by("day").value || atlasUpdates.lastRun;
+    function decide() {
+      const c = pairBrand.value,
+        result = compatible(
+          c,
+          by("left").value,
+          by("right").value,
+          by("when").value,
+          by("scopePlan").value,
+        );
+      const box = by("decision");
+      box.replaceChildren();
+      put(box, "strong", result.state);
+      if (result.category)
+        put(
+          box,
+          "p",
+          result.category +
+            (result.archive ? " ／ 保存日（日本時間） " : " ／ 資料照合日 ") +
+            result.checked +
+            "。表示中の2項目だけが判定対象です。",
+        );
+      for (const u of result.refs || []) {
+        const ref = put(box, "a", "関連する公式条件 ↗ ");
+        ref.href = u;
+        ref.target = "_blank";
+        ref.rel = "noopener";
+      }
+      put(
+        box,
+        "p",
+        result.reason + " 個別の適用資格や受付時刻は別途照合してください。",
+      );
+      if (result.url) {
+        const a = put(
+          box,
+          "a",
+          result.url.startsWith("https://web.archive.org/")
+            ? "当時の公式条件（保存版） ↗"
+            : "公式の適用条件 ↗",
+        );
+        a.href = result.url;
+        a.rel = "noopener";
+        a.target = "_blank";
+      }
+    }
+    function choices() {
+      const c = pairBrand.value;
+      by("pairLimit").hidden = !Object.hasOwn(pendingDiscounts, c);
+      const scope = by("scopePlan");
+      if (c === ocn13.brand)
+        by("pairLimit").textContent =
+          "移行特典は日本時間2025年6月12日の保存分のみ。7カ月割引は2023年3月4日保存分まで。判定基準日に申込日を入れ、対象プラン・契約条件を選択してください。";
+      else
+        by("pairLimit").textContent =
+          "このブランドでは独立した割引同士の併用は未確認です。試算に含める場合は各特典の適用条件を確認してください。";
+      if (Object.hasOwn(limits15, c)) {
+        const [note, url] = limits15[c];
+        const box = by("pairLimit");
+        box.textContent = "要確認　" + note + " ";
+        const a = put(box, "a", "関連資料 ↗");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
+      }
+      const scopes = new Set(
+        pairRules
+          .filter((r) => r[0] === c && r[3].startsWith("doc10_"))
+          .flatMap((r) => r[9] || []),
+      );
+      if (c === ocn13.brand) for (const n of ocn13.plans) scopes.add(n);
+      scope.parentElement.hidden = c !== ym && c !== "IIJmio" && !scopes.size;
+      scope.replaceChildren(new Option("未指定", ""));
+      for (const name of scopes) scope.add(new Option(name, name));
+      if (c === ym) scope.add(new Option("シンプル3", "シンプル3"));
+      if (c === "IIJmio") scope.add(new Option("25ギガプラン", "25ギガプラン"));
+      const names = new Set([
+        ...(checks14[c] || []).flatMap((r) => r.slice(0, 2)),
+        ...(c === ocn13.brand
+          ? [
+              ocn13.offer,
+              ocn13.mobile,
+              ocn13.fiber,
+              ocn13.conflict,
+              ocn13.migration,
+              ...ocn13.pairs,
+            ]
+          : []),
+        ...(c === "だれでもモバイル" ? ["ポイント利用", "クーポン"] : []),
+        ...pairRules.filter((r) => r[0] === c).flatMap((r) => r.slice(1, 3)),
+        ...plans
+          .filter((a) => a.c === c)
+          .flatMap((a) => (a.disc || []).map((r) => discountName(r[0]))),
+        ...records
+          .filter(
+            (r) =>
+              r.brand === c &&
+              [
+                "条件要約",
+                "提供条件書",
+                "公式一覧",
+                "保存版の施策",
+                "特典候補",
+              ].includes(r.type),
+          )
+          .map((r) => r.name),
+      ]);
+      for (const id of ["left", "right"]) {
+        const el = by(id);
+        el.replaceChildren();
+        for (const n of names) el.add(new Option(n, n));
+        if (!names.size) el.add(new Option("対象資料なし", ""));
+      }
+      if (names.size > 1) by("right").selectedIndex = 1;
+      decide();
+    }
+    pairBrand.onchange = choices;
+    for (const id of ["left", "right", "when", "scopePlan"])
+      by(id).oninput = decide;
+    choices();
+    by("more").onclick = render;
+    for (const e of document.querySelectorAll(
+      "main > section input,main > section select",
+    ))
+      e.oninput = refresh;
+    by("reset").onclick = () => {
+      for (const e of document.querySelectorAll(
+        "main > section input,main > section select",
+      ))
+        e.value = "";
+      refresh();
+    };
+    refresh();
+  </script>
+</html>
