@@ -541,6 +541,10 @@ function price(x, xn, y, yn) {
 }
 function discList(a) {
   let d = [...(a.disc || [])];
+  const contract21=val("contract");
+  const months21=contract21 ? 12*(+asat().slice(0,4)- +contract21.slice(0,4)) + +asat().slice(5,7) - +contract21.slice(5,7) : 0;
+  if(a.web21 && asat()>="2026-10-20" && (!contract21 || (contract21>="2026-10-20" && contract21<=asat() && months21<6)))
+    d.push(["WEB得（要確認・新規Web音声、最大6か月）",a.web21]);
   if (
     a.n.includes("シンプル3") &&
     asat() >= "2026-06-02" &&
@@ -578,6 +582,19 @@ function guides17(p) {
     (p.c==="ahamo"?hint("大盛りの試算対象は2022年6月9日から2026年11月30日まで。")+link("https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/ahamo.pdf","大盛りの提供終了・移行条件"):"");
 }
 function options14(a, t = asat()) {
+  if(a.c==="日本通信SIM" && a.n==="合理的シンプル290" && t<"2024-03-01")
+    return [["月70分無料通話",700],["通話かけ放題",1600]];
+  if(a.c==="日本通信SIM" && a.n==="合理的 みんなのプラン" && t<"2023-04-28")
+    return [["月70分無料通話",0]];
+  if(a.c==="LINEMO" && a.opts){
+    const d=val("contract");
+    const first=a.open||a.start;
+    if(!d || d<first || d>t || (a.end && d>a.end))return a.opts;
+    const span=d<="2023-07-03"?13:7;
+    const elapsed=(Number(t.slice(0,4))-Number(d.slice(0,4)))*12+Number(t.slice(5,7))-Number(d.slice(5,7));
+    if(elapsed>=span)return a.opts;
+    return [...a.opts,...a.opts.map(([name,fee])=>[name+"（特典条件確認済み・"+span+"か月枠）",fee-550])];
+  }
   if ((a.legacyVoice19 || a.n==="5Gギガホ プレミア") && (earlyVoice17 || t<"2023-07-01"))
     return [["5分通話無料",770],["かけ放題",1870]];
   if (a.c==="mineo" && a.calls17 && t<"2023-02-01")
@@ -753,7 +770,8 @@ function planView(a) {
   const unverified = selections(a).filter(
     (r) => !["条件付き可", "可"].includes(r.state),
   );
-  const limited = a.noYear || [...discounts].some((i) => d[i]?.[4]);
+  const webChosen = a.web21 && [...discounts].some(i=>d[i]?.[0].startsWith("WEB得"));
+  const limited = (a.c==="LINEMO" && option>=a.opts?.length) || webChosen || a.noYear || [...discounts].some((i) => d[i]?.[4]);
   const caution =
     reference(a) ||
     needsReview(a) ||
@@ -779,6 +797,7 @@ function planView(a) {
               .join(" ／ "),
         )
       : "") +
+    (webChosen && monthly!=null ? hint("WEB得が終了すると、ほかの条件が同じ場合の月額は"+money(monthly+a.web21)+"です。利用開始月から最大6か月。公式資料の開始年に相違があるため要確認。"):"") +
     (limited
       ? hint("要確認　適用期間を考慮せず、同じ月額を12倍しています。")
       : "") +
@@ -787,6 +806,9 @@ function planView(a) {
       : "") +
     "<p>税込の概算です。日割り・従量通話・端末代・手数料は含みません。</p>";
   let warnings =
+    (a.month21 && asat().startsWith(a.month21)?hint("発売月です。日単位の提供開始は要確認。"):"") +
+    (a.web21 && !val("contract")?hint("WEB得は新規Web契約限定です。契約日未入力のため開始月から6か月以内か要確認。"):"") +
+    (a.c==="povo" && (val("contract")==="2021-09-29" || asat()==="2021-09-29")?hint("要確認　2021年9月29日午前9時がpovo1.0と2.0の切替時刻です。"):"") +
     (a.evidence15 ? hint(esc(a.evidence15)) : "") +
     (a.snapshotDay && a.snapshotDay !== asat()
       ? hint(
@@ -844,7 +866,7 @@ function planView(a) {
         ) + link(a.observation.url, "料金表を照合")
       : "") +
     promotions(a) +
-    (val("contract") && !a.open
+    (!a.open
       ? hint(
           "受付開始日は未確認です。契約時の申込可否を原典で確認してください。",
         )
@@ -934,6 +956,7 @@ function planView(a) {
         )
         .join("") +
       hd("phone", "通話オプション") +
+      (a.c==="LINEMO"?hint("契約日を入力すると対象月の割引候補が表示されます。契約月を対象プラン加入月と仮定した通常月の試算です。日割りや加入時期、プラン変更時の条件は原典を確認してください。"):"") +
       ((a.legacyVoice19 || a.n==="5Gギガホ プレミア") && asat()>="2023-07-01" ?
         '<label>音声オプションの申込時期<select data-voiceperiod="1"><option value="new">2023年7月以降（未指定時の仮定）</option><option value="old" '+ (earlyVoice17?"selected":"") +'>2023年6月以前から継続</option></select></label>' : "") +
       (options14(a)
@@ -957,7 +980,7 @@ function planView(a) {
     p +
     hd("layers-3", "プラン概要") +
     fact("データ容量", a.cap || labelGB(list.at(-1)[0])) +
-    fact("超過後の速度", a.speed) +
+    fact("超過後の速度", a.c==="Y!mobile" && a.n.startsWith("スマホベーシック") && asat()<"2021-04-01" ? "契約時期と切替状況を要確認" : a.speed) +
     fact("国内通話", a.call) +
     fact(
       "通話定額",
@@ -968,6 +991,7 @@ function planView(a) {
     (services17(a,asat()).length ? fact("付加サービス",services17(a,asat()).map(([n,v])=>n+" "+money(v)).join(" ／ ")) : "") +
     guides17(a) +
     fact("提供開始日", !a.revision && a.start ? date(a.start) : "") +
+    fact("新規受付開始",a.open ? date(a.open) : "要確認") +
     fact("新規受付終了", a.end ? date(a.end) : "終了記録なし（要確認）") +
     (a.note ? hint(a.note) : "") +
     refs(a)
