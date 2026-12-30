@@ -381,7 +381,7 @@ function choose(a) {
   tab = 0;
   tier = 0;
   option = -1;
-  extrasChosen17.clear(); earlyVoice17=false;
+  extrasChosen17.clear(); confirmed18=false; earlyVoice17=false;
   discounts.clear();
 }
 function render(reset = false) {
@@ -568,7 +568,7 @@ function guides17(p) {
   const ended = (p.c==="ahamo" || p.c==="楽天モバイル") && !services17(p,asat()).length;
   return (ended ? hint("過去の変更記録です。照会日は以下の追加料金を計算しません。") : "") + hint("要確認　2026年12月30日に照合した通常月額です。過去の申込時点の提供状況や料金、対象外通話、無料期間、他の特典との併用は原典をご確認ください。") +
     p.guides17.map(([msg,u])=>hint(esc(msg))+link(u,"オプションの根拠")).join("") +
-    (p.c==="ahamo"?link("https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/ahamo.pdf","大盛りの提供終了・移行条件"):"");
+    (p.c==="ahamo"?hint("大盛りの試算対象は2022年6月9日から2026年11月30日まで。")+link("https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/ahamo.pdf","大盛りの提供終了・移行条件"):"");
 }
 function options14(a, t = asat()) {
   if (a.n==="5Gギガホ プレミア" && (earlyVoice17 || t<"2023-07-01"))
@@ -588,7 +588,7 @@ function total(a) {
     d = discList(a),
     sum = 0,
     fee = option === -1 ? 0 : (options14(a)?.[option]?.[1] ?? null);
-  const extras = services17(a,asat());
+  const extras = priced18(a);
   for (const i of extrasChosen17) {
     const amount=extras[i]?.[1];
     if (!Number.isSafeInteger(amount)||amount<0||fee===null) return [f,null,null,null];
@@ -922,7 +922,8 @@ function planView(a) {
             .join("")
         : "<p>選択可能なオプションは未登録です。</p>") +
       (services17(a,asat()).length ? hd("layers-3","付加サービス（複数選択可）") +
-        services17(a,asat()).map((v,i)=>check("addon",i,v,extrasChosen17.has(i))).join("") : "") +
+        priced18(a).map((v,i)=>check("addon",i,v,extrasChosen17.has(i))).join("") : "") +
+      (eligible18(a)?'<label><input type="checkbox" data-confirm18="1" '+(confirmed18?'checked':'')+'>音声オプション定額料割引の条件を確認済み（通常月）</label>':"") +
       guides17(a) +
       hint(
         "併用条件は契約日（未入力なら料金照会日）で判定します。申込日が異なる場合は特典検索でご確認ください。同一グループや併用不可の割引は選択を切り替えます。UQは自宅セット割優先です。適用資格・期間は自動判定しません。原典の条件を満たす項目のみ選択してください。" +
@@ -1502,6 +1503,8 @@ $("detail").addEventListener("change", (e) => {
     if (e.target.checked) discounts.add(i);
     else discounts.delete(i);
   }
+  if ("confirm18" in x) confirmed18=e.target.checked;
+  if ("opt" in x || "voiceperiod" in x) confirmed18=false;
   if ("voiceperiod" in x) earlyVoice17=e.target.value==="old";
   if ("addon" in x) {
     if (e.target.checked) extrasChosen17.add(+x.addon);
